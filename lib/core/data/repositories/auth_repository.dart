@@ -1,12 +1,17 @@
-import '../datasources/api_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../datasources/local_storage.dart';
 import '../models/user.dart';
 
+/// Authentication against Supabase Auth.
+///
+/// Biometric login no longer talks to a custom endpoint: the biometric prompt
+/// unlocks the refresh session Supabase already persisted on this device. If
+/// that session has expired the user signs in with their password again.
 class AuthRepository {
-  final ApiService api;
+  final SupabaseClient client;
   final LocalStorage storage;
 
-  AuthRepository({required this.api, required this.storage});
+  AuthRepository({required this.client, required this.storage});
 
   User? _currentUser;
   bool _isAuthenticated = false;
@@ -14,117 +19,80 @@ class AuthRepository {
   User? get currentUser => _currentUser;
   bool get isAuthenticated => _isAuthenticated;
 
+  /// True when this device has both a saved profile and a Supabase session.
+  bool get hasSavedSession {
+    final hasUser = _currentUser != null || storage.currentUser != null;
+    return hasUser && client.auth.currentSession != null;
+  }
+
   Future<User> login(String email, String password) async {
-    final response = await api.post('/auth/login', data: {
-      'email': email,
-      'password': password,
-    });
-
-    final data = response.data['data'];
-    if (data == null) throw Exception('Login failed');
-
-    await api.setTokens(
-      accessToken: data['accessToken'],
-      refreshToken: data['refreshToken'],
+    final response = await client.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
     );
 
-    final user = User.fromJson(data['user']);
-    await storage.saveUser(user);
-    final biometricSecret = data['biometricSecret'];
-    if (biometricSecret is String && biometricSecret.isNotEmpty) {
-      await storage.saveBiometricSecret(biometricSecret);
-    }
-    _currentUser = user;
-    _isAuthenticated = true;
-    return user;
+    if (response.user == null) throw Exception('Login failed');
+    return _loadProfile();
   }
 
   Future<void> logout() async {
     try {
-      await api.post('/auth/logout');
-    } catch (_) {}
-    await api.clearTokens();
+      await client.auth.signOut();
+    } catch (_) {
+      // A locally expired session is still worth clearing.
+    }
     await storage.clearUser();
     _currentUser = null;
     _isAuthenticated = false;
   }
 
+  /// Called after the OS biometric prompt succeeds.
   Future<User> biometricLogin() async {
-    final storedUser = storage.currentUser;
-    if (storedUser == null) throw Exception('No stored user for biometric login');
-
-    final secret = await storage.biometricSecret;
-    if (secret == null || secret.isEmpty) {
-      throw Exception('Biometric login is not set up. Sign in with your password first.');
+    if (client.auth.currentSession == null) {
+      throw Exception('Your session has expired. Sign in with your password.');
     }
-
-    final response = await api.post('/auth/biometric-login', data: {
-      'userId': storedUser.id,
-      'biometricSecret': secret,
-    });
-
-    final data = response.data['data'];
-    if (data == null) throw Exception('Biometric login failed');
-
-    await api.setTokens(
-      accessToken: data['accessToken'],
-      refreshToken: data['refreshToken'],
-    );
-
-    final user = User.fromJson(data['user']);
-    await storage.saveUser(user);
-    _currentUser = user;
-    _isAuthenticated = true;
-    return user;
+    return _loadProfile();
   }
 
   Future<bool> checkAuthStatus() async {
-    final hasToken = await api.hasToken;
-    if (!hasToken) {
+    if (client.auth.currentSession == null) {
       _isAuthenticated = false;
       return false;
     }
 
     try {
-      final response = await api.get('/employees/me');
-      final userData = response.data['data'];
-      if (userData != null) {
-        _currentUser = User.fromJson(userData);
-        await storage.saveUser(_currentUser!);
-        _isAuthenticated = true;
-        return true;
-      }
+      await _loadProfile();
+      return true;
     } catch (_) {
-      await api.clearTokens();
-      await storage.clearUser();
+      _isAuthenticated = false;
+      return false;
     }
-
-    _isAuthenticated = false;
-    return false;
   }
 
   Future<void> forgotPassword(String email) async {
-    await api.post('/auth/forgot-password', data: {'email': email});
+    await client.auth.resetPasswordForEmail(email.trim());
   }
 
   Future<User> googleLogin(String idToken) async {
-    final response = await api.post('/auth/google', data: {
-      'idToken': idToken,
-    });
-
-    final data = response.data['data'];
-    if (data == null) throw Exception('Google login failed');
-
-    await api.setTokens(
-      accessToken: data['accessToken'],
-      refreshToken: data['refreshToken'],
+    final response = await client.auth.signInWithIdToken(
+      provider: OAuthProvider.google,
+      idToken: idToken,
     );
 
-    final user = User.fromJson(data['user']);
+    if (response.user == null) throw Exception('Google login failed');
+    return _loadProfile();
+  }
+
+  /// Reads the full profile (including email, phone and leave balances) from
+  /// the my_profile() RPC, which is the only place those columns are exposed.
+  Future<User> _loadProfile() async {
+    final data = await client.rpc('my_profile');
+    if (data is! Map) throw Exception('Profile not found');
+
+    final user = User.fromJson(Map<String, dynamic>.from(data));
     await storage.saveUser(user);
     _currentUser = user;
     _isAuthenticated = true;
     return user;
   }
-
 }

@@ -72,22 +72,40 @@ class User {
   }
 
   factory User.fromJson(Map<String, dynamic> json) {
+    dynamic pick(List<String> keys) {
+      for (final key in keys) {
+        final value = json[key];
+        if (value != null) return value;
+      }
+      return null;
+    }
+
+    final rawBalance = pick(['leave_balance', 'leaveBalance']);
+    final balance = <String, int>{};
+    if (rawBalance is Map) {
+      rawBalance.forEach((key, value) {
+        if (value is num) balance[key.toString()] = value.toInt();
+      });
+    }
+
+    final department = pick(['department']);
+
     return User(
-      id: json['id'] ?? '',
-      firstName: json['firstName'] ?? '',
-      lastName: json['lastName'] ?? '',
-      email: json['email'] ?? '',
-      employeeId: json['employeeId'] ?? '',
-      avatarUrl: json['avatarUrl'],
-      department: json['department'] is String
-          ? json['department']
-          : json['department']?['name'] ?? '',
-      position: json['position'] ?? '',
-      role: _parseRole(json['role']),
-      performanceScore: (json['performanceScore'] ?? 0).toDouble(),
-      leaveBalance: Map<String, int>.from(json['leaveBalance'] ?? {}),
-      attendance: json['attendance'],
-      phone: json['phone'],
+      id: pick(['id']) ?? '',
+      firstName: pick(['first_name', 'firstName']) ?? '',
+      lastName: pick(['last_name', 'lastName']) ?? '',
+      email: pick(['email']) ?? '',
+      employeeId: pick(['employee_id', 'employeeId']) ?? '',
+      avatarUrl: pick(['avatar_url', 'avatarUrl']),
+      department: department is String ? department : '',
+      position: pick(['position']) ?? '',
+      role: _parseRole(pick(['role'])),
+      performanceScore: (pick(['performance_score', 'performanceScore']) as num?)?.toDouble() ?? 0,
+      leaveBalance: balance,
+      attendance: pick(['attendance']) is Map
+          ? Map<String, dynamic>.from(pick(['attendance']) as Map)
+          : null,
+      phone: pick(['phone']),
     );
   }
 
@@ -109,16 +127,16 @@ class User {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'firstName': firstName,
-      'lastName': lastName,
+      'first_name': firstName,
+      'last_name': lastName,
       'email': email,
-      'employeeId': employeeId,
-      'avatarUrl': avatarUrl,
+      'employee_id': employeeId,
+      'avatar_url': avatarUrl,
       'department': department,
       'position': position,
       'role': role.name.toUpperCase(),
-      'performanceScore': performanceScore,
-      'leaveBalance': leaveBalance,
+      'performance_score': performanceScore,
+      'leave_balance': leaveBalance,
       'attendance': attendance,
       'phone': phone,
     };

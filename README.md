@@ -1,17 +1,137 @@
-# elevate_hr
+# Elevate HR
 
-A new Flutter project.
+A Flutter HR management app backed entirely by [Supabase](https://supabase.com):
+Postgres, Auth, Row Level Security, RPC functions and Realtime. There is no
+custom API server.
 
-## Getting Started
+## Architecture
 
-This project is a starting point for a Flutter application.
+```
+lib/                 Flutter client (Riverpod + go_router)
+supabase/
+  migrations/        schema, RLS, triggers, RPCs, analytics, realtime
+  seed/db.json       legacy demo dataset used by the importer
+scripts/
+  import-to-supabase.mjs   seeds a Supabase project from seed/db.json
+  verify-supabase.mjs      live auth / RLS / business-logic checks
+```
 
-A few resources to get you started if this is your first Flutter project:
+Access control lives in the database:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **RLS** replaces the old Express role guards. Employees see their own rows;
+  managers and admins see their department/company as appropriate.
+- **Triggers and RPCs** own leave validation, approval routing, balance debits,
+  attendance clock-in/out and notifications. Clients cannot write statuses
+  directly.
+- **`my_profile()`** is the only place a user's email, phone and leave balance
+  are exposed. `profiles` itself is a directory with no contact columns.
+- **Realtime** streams in-app notifications to the signed-in user.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Setup
+
+### 1. Create a Supabase project
+
+Create a project at [database.new](https://database.new), then apply the
+migrations. Either link the CLI:
+
+```bash
+supabase link --project-ref <project-ref>
+supabase db push
+```
+
+or paste each file in `supabase/migrations/` into the SQL editor in filename
+order.
+
+### 2. Configure the client
+
+Pass the project URL and anon key at build time. The anon key is safe in a
+client binary; row level security still applies. Never ship the service-role
+key.
+
+```bash
+flutter run \
+  --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=<anon-key>
+```
+
+Optional:
+
+- `--dart-define=GOOGLE_WEB_CLIENT_ID=<id>` enables the Google sign-in button.
+  Native Google Sign-In also needs the SHA-1/URL scheme setup in the Google
+  Cloud console.
+- `--dart-define=SEED_PASSWORD=<password>` is only read by the scripts.
+
+A `.env.example` documents the same variables for tooling that reads `.env`.
+
+### 3. Import the demo data (optional)
+
+The legacy `db.json` dataset is preserved at `supabase/seed/db.json`. It creates
+the demo users, attendance history, leave requests, balances, notifications and
+performance records. Every seeded account uses the password `password123`
+unless `SEED_PASSWORD` is set.
+
+```bash
+cd scripts
+npm install
+
+SUPABASE_URL=https://<project-ref>.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
+node import-to-supabase.mjs
+```
+
+The import is idempotent: it reuses existing auth users by email, upserts rows
+by natural keys, and shifts the 2026 demo dates onto the current year. The
+service-role key is required and must never be used in the app.
+
+### 4. Verify
+
+`scripts/verify-supabase.mjs` signs in as the seeded roles and asserts RLS
+isolation, leave validation, approval routing, balance debits, notifications
+and attendance RPCs. Run it against a freshly imported project:
+
+```bash
+cd scripts
+SUPABASE_URL=https://<project-ref>.supabase.co \
+SUPABASE_ANON_KEY=<anon-key> \
+SUPABASE_SERVICE_ROLE_KEY=<service-role-key> \
+node verify-supabase.mjs
+```
+
+It creates and then removes temporary users, balances and leave requests. The
+service-role key is mandatory so the fixtures can be cleaned up.
+
+## Demo accounts
+
+| Email | Role | Department |
+| --- | --- | --- |
+| `sarah@elevatehr.com` | ADMIN | Human Resources |
+| `james@elevatehr.com` | MANAGER | Engineering |
+| `emily@elevatehr.com` | MANAGER | Marketing |
+| `michael@elevatehr.com` | CEO | Executive |
+| `jessica@elevatehr.com` | EMPLOYEE | Engineering |
+
+Passwords are `password123` after importing the seed data.
+
+## Development
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+```
+
+Biometric login unlocks the Supabase session already persisted on the device.
+After upgrading from the old Express backend, users need one password sign-in
+before the biometric button appears again.
+
+## Notable behaviour
+
+- Leave types: Annual, Sick, Emergency, Personal, Maternity, Unpaid.
+- `ON_LEAVE` attendance is derived from approved leave, not entered manually.
+- Leave requests must start in the future, include at least one working day,
+  carry a reason, not overlap pending/approved leave, and fit the remaining
+  balance for the start year (when a balance row exists for that year).
+- Approval routing: department manager → admin → CEO, never the requester.
+- Approving leave debits the balance and notifies the employee; cancelling
+  closes pending approvals.

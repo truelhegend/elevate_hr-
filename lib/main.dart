@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/config/app_config.dart';
 import 'core/constants/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
@@ -16,7 +18,28 @@ final themeProviderOverride = ChangeNotifierProvider<ThemeProvider>(
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (!AppConfig.hasSupabaseConfig) {
+    runApp(const StartupErrorApp(
+      message: 'Supabase is not configured.\n\n'
+          'Run the app with:\n'
+          'flutter run --dart-define=SUPABASE_URL=<url> '
+          '--dart-define=SUPABASE_ANON_KEY=<anon key>',
+    ));
+    return;
+  }
+
   await initializePlatformServices();
+
+  try {
+    await Supabase.initialize(
+      url: AppConfig.supabaseUrl,
+      anonKey: AppConfig.supabaseAnonKey,
+    );
+  } catch (error) {
+    runApp(StartupErrorApp(message: 'Could not reach Supabase.\n\n$error'));
+    return;
+  }
 
   final prefs = await SharedPreferences.getInstance();
   const secureStorage = FlutterSecureStorage();
@@ -45,11 +68,45 @@ void main() async {
     ProviderScope(
       overrides: [
         localStorageProvider.overrideWithValue(LocalStorage(prefs, secureStorage)),
-        secureStorageProvider.overrideWithValue(secureStorage),
       ],
       child: const ElevateHRApp(),
     ),
   );
+}
+
+class StartupErrorApp extends StatelessWidget {
+  final String message;
+
+  const StartupErrorApp({super.key, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: AppStrings.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      home: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.settings_ethernet_rounded, size: 56),
+                  const SizedBox(height: 16),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class ElevateHRApp extends ConsumerWidget {

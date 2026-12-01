@@ -46,17 +46,30 @@ class AttendanceRecord {
       clockOut != null ? '${clockOut!.hour}:${clockOut!.minute.toString().padLeft(2, '0')}' : '--:--';
 
   factory AttendanceRecord.fromJson(Map<String, dynamic> json) {
+    dynamic pick(List<String> keys) {
+      for (final key in keys) {
+        final value = json[key];
+        if (value != null) return value;
+      }
+      return null;
+    }
+
+    final date = pick(['date']);
+    final clockIn = pick(['clock_in', 'clockIn']);
+    final clockOut = pick(['clock_out', 'clockOut']);
+    final workHours = pick(['work_hours', 'workHours']);
+
     return AttendanceRecord(
-      id: json['id'] ?? '',
-      userId: json['employeeId'] ?? '',
-      userName: json['userName'],
-      date: DateTime.tryParse(json['date'] ?? '') ?? DateTime.now(),
-      clockIn: json['clockIn'] != null ? DateTime.tryParse(json['clockIn']) : null,
-      clockOut: json['clockOut'] != null ? DateTime.tryParse(json['clockOut']) : null,
-      status: _parseStatus(json['status']),
-      location: json['location'],
-      workHours: json['workHours']?.toDouble(),
-      notes: json['notes'],
+      id: pick(['id']) ?? '',
+      userId: pick(['user_id', 'userId', 'employeeId']) ?? '',
+      userName: pick(['user_name', 'userName']),
+      date: DateTime.tryParse(date?.toString() ?? '') ?? DateTime.now(),
+      clockIn: clockIn != null ? DateTime.tryParse(clockIn.toString()) : null,
+      clockOut: clockOut != null ? DateTime.tryParse(clockOut.toString()) : null,
+      status: _parseStatus(pick(['status'])),
+      location: pick(['location']),
+      workHours: workHours is num ? workHours.toDouble() : double.tryParse(workHours?.toString() ?? ''),
+      notes: pick(['notes']),
     );
   }
 
@@ -79,13 +92,13 @@ class AttendanceRecord {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'employeeId': userId,
+      'user_id': userId,
       'date': date.toIso8601String(),
-      'clockIn': clockIn?.toIso8601String(),
-      'clockOut': clockOut?.toIso8601String(),
+      'clock_in': clockIn?.toIso8601String(),
+      'clock_out': clockOut?.toIso8601String(),
       'status': status.name.toUpperCase(),
       'location': location,
-      'workHours': workHours,
+      'work_hours': workHours,
       'notes': notes,
     };
   }

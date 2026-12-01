@@ -83,13 +83,24 @@ class LeaveRequest {
   }
 
   factory LeaveRequest.fromJson(Map<String, dynamic> json) {
+    dynamic pick(List<String> keys) {
+      for (final key in keys) {
+        final value = json[key];
+        if (value != null) return value;
+      }
+      return null;
+    }
+
     final employee = json['employee'] as Map<String, dynamic>?;
-    final firstName = employee?['firstName'] ?? '';
-    final lastName = employee?['lastName'] ?? '';
-    final fullName = '$firstName $lastName'.trim();
+    final firstName = employee?['first_name'] ?? employee?['firstName'] ?? '';
+    final lastName = employee?['last_name'] ?? employee?['lastName'] ?? '';
+    final employeeName = '$firstName $lastName'.trim();
+
+    final userName = (pick(['user_name', 'userName']) as String?)?.trim();
+    final userId = pick(['user_id', 'userId', 'employeeId']) ?? '';
 
     final approvalsList = (json['approvals'] as List<dynamic>?)
-            ?.map((a) => LeaveApproval.fromJson(a as Map<String, dynamic>))
+            ?.map((a) => LeaveApproval.fromJson(Map<String, dynamic>.from(a as Map)))
             .toList() ??
         [];
 
@@ -102,19 +113,22 @@ class LeaveRequest {
     }
 
     return LeaveRequest(
-      id: json['id'] ?? '',
-      userId: json['employeeId'] ?? '',
-      userName: fullName.isNotEmpty ? fullName : json['employeeId'] ?? '',
-      type: _parseLeaveType(json['leaveType']),
-      startDate: DateTime.tryParse(json['startDate'] ?? '') ?? DateTime.now(),
-      endDate: DateTime.tryParse(json['endDate'] ?? '') ?? DateTime.now(),
-      reason: json['reason'] ?? '',
-      documentUrl: json['documentUrl'],
-      status: _parseLeaveStatus(json['status']),
-      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+      id: pick(['id']) ?? '',
+      userId: userId.toString(),
+      userName: (userName != null && userName.isNotEmpty)
+          ? userName
+          : (employeeName.isNotEmpty ? employeeName : userId.toString()),
+      userAvatar: pick(['user_avatar', 'userAvatar']) ?? employee?['avatar_url'] ?? '',
+      type: _parseLeaveType(pick(['leave_type', 'leaveType'])),
+      startDate: DateTime.tryParse(pick(['start_date', 'startDate'])?.toString() ?? '') ?? DateTime.now(),
+      endDate: DateTime.tryParse(pick(['end_date', 'endDate'])?.toString() ?? '') ?? DateTime.now(),
+      reason: pick(['reason']) ?? '',
+      documentUrl: pick(['document_url', 'documentUrl']),
+      status: _parseLeaveStatus(pick(['status'])),
+      createdAt: DateTime.tryParse(pick(['created_at', 'createdAt'])?.toString() ?? '') ?? DateTime.now(),
       reviewerComment: reviewerComment,
       reviewedAt: reviewedAt,
-      totalDays: json['totalDays'] ?? 0,
+      totalDays: (pick(['total_days', 'totalDays']) as num?)?.toInt() ?? 0,
       approvals: approvalsList,
     );
   }
@@ -139,11 +153,11 @@ class LeaveRequest {
 
   Map<String, dynamic> toJson() {
     return {
-      'leaveType': type.name.toUpperCase(),
-      'startDate': startDate.toIso8601String(),
-      'endDate': endDate.toIso8601String(),
+      'leave_type': type.name.toUpperCase(),
+      'start_date': startDate.toIso8601String(),
+      'end_date': endDate.toIso8601String(),
       'reason': reason,
-      'documentUrl': documentUrl,
+      'document_url': documentUrl,
     };
   }
 
@@ -265,17 +279,18 @@ class LeaveApproval {
 
   factory LeaveApproval.fromJson(Map<String, dynamic> json) {
     final approver = json['approver'] as Map<String, dynamic>?;
-    final firstName = approver?['firstName'] ?? '';
-    final lastName = approver?['lastName'] ?? '';
+    final firstName = approver?['first_name'] ?? approver?['firstName'] ?? '';
+    final lastName = approver?['last_name'] ?? approver?['lastName'] ?? '';
     final fullName = '$firstName $lastName'.trim();
+    final approverName = (json['approver_name'] as String?)?.trim();
 
     return LeaveApproval(
       id: json['id'] ?? '',
-      approverId: json['approverId'] ?? '',
-      approverName: fullName,
+      approverId: json['approver_id'] ?? json['approverId'] ?? '',
+      approverName: (approverName != null && approverName.isNotEmpty) ? approverName : fullName,
       status: _parseLeaveStatus(json['status']),
       comment: json['comment'],
-      createdAt: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
+      createdAt: DateTime.tryParse((json['created_at'] ?? json['createdAt'])?.toString() ?? '') ?? DateTime.now(),
     );
   }
 }
@@ -294,11 +309,15 @@ class LeaveBalance {
   });
 
   factory LeaveBalance.fromJson(Map<String, dynamic> json) {
+    final total = (json['total_days'] ?? json['totalDays'] ?? 0) as num;
+    final used = (json['used_days'] ?? json['usedDays'] ?? 0) as num;
+    final remaining = json['remaining_days'] ?? json['remainingDays'];
+
     return LeaveBalance(
-      type: json['type'] ?? '',
-      totalDays: json['totalDays'] ?? 0,
-      usedDays: json['usedDays'] ?? 0,
-      remainingDays: json['remainingDays'] ?? 0,
+      type: (json['leave_type'] ?? json['type'] ?? '').toString(),
+      totalDays: total.toInt(),
+      usedDays: used.toInt(),
+      remainingDays: remaining is num ? remaining.toInt() : (total - used).toInt(),
     );
   }
 

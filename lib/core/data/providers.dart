@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'datasources/api_service.dart';
-import 'datasources/local_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../datasources/local_storage.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/employee_repository.dart';
 import 'repositories/leave_repository.dart';
@@ -11,12 +10,8 @@ import 'repositories/notification_repository.dart';
 import 'repositories/analytics_repository.dart';
 import '../../services/biometric_service.dart';
 
-final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
-  return const FlutterSecureStorage();
-});
-
-final apiServiceProvider = Provider<ApiService>((ref) {
-  return ApiService(storage: ref.watch(secureStorageProvider));
+final supabaseClientProvider = Provider<SupabaseClient>((ref) {
+  return Supabase.instance.client;
 });
 
 final localStorageProvider = Provider<LocalStorage>((ref) {
@@ -29,33 +24,33 @@ final biometricServiceProvider = Provider<BiometricService>((ref) {
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   return AuthRepository(
-    api: ref.watch(apiServiceProvider),
+    client: ref.watch(supabaseClientProvider),
     storage: ref.watch(localStorageProvider),
   );
 });
 
 final employeeRepositoryProvider = Provider<EmployeeRepository>((ref) {
-  return EmployeeRepository(api: ref.watch(apiServiceProvider));
+  return EmployeeRepository(client: ref.watch(supabaseClientProvider));
 });
 
 final leaveRepositoryProvider = Provider<LeaveRepository>((ref) {
-  return LeaveRepository(api: ref.watch(apiServiceProvider));
+  return LeaveRepository(client: ref.watch(supabaseClientProvider));
 });
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>((ref) {
-  return AttendanceRepository(api: ref.watch(apiServiceProvider));
+  return AttendanceRepository(client: ref.watch(supabaseClientProvider));
 });
 
 final performanceRepositoryProvider = Provider<PerformanceRepository>((ref) {
-  return PerformanceRepository(api: ref.watch(apiServiceProvider));
+  return PerformanceRepository(client: ref.watch(supabaseClientProvider));
 });
 
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
-  return NotificationRepository(api: ref.watch(apiServiceProvider));
+  return NotificationRepository(client: ref.watch(supabaseClientProvider));
 });
 
 final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
-  return AnalyticsRepository(api: ref.watch(apiServiceProvider));
+  return AnalyticsRepository(client: ref.watch(supabaseClientProvider));
 });
 
 final authStateProvider = StateNotifierProvider<AuthStateNotifier, AuthState>((ref) {
@@ -94,7 +89,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(isLoading: false, isAuthenticated: true);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _message(e));
       return false;
     }
   }
@@ -106,7 +101,7 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(isLoading: false, isAuthenticated: true);
       return true;
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, error: _message(e));
       return false;
     }
   }
@@ -128,7 +123,27 @@ class AuthStateNotifier extends StateNotifier<AuthState> {
     }
   }
 
+  Future<bool> biometricLogin() async {
+    state = state.copyWith(isLoading: true, clearError: true);
+    try {
+      await _authRepository.biometricLogin();
+      state = state.copyWith(isLoading: false, isAuthenticated: true);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: _message(e));
+      return false;
+    }
+  }
+
   void clearError() {
     state = state.copyWith(clearError: true);
+  }
+
+  /// Supabase exceptions carry a user-facing message; the default toString()
+  /// would show "AuthException(...)" instead.
+  String _message(Object error) {
+    if (error is AuthException) return error.message;
+    if (error is PostgrestException) return error.message;
+    return error.toString().replaceFirst('Exception: ', '');
   }
 }

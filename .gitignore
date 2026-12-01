@@ -48,7 +48,12 @@ app.*.map.json
 /android/build/
 /android/.gradle/
 
-# Node / backend
+# Node / scripts
 node_modules/
 npm-debug.log*
 yarn-error.log*
+
+# Local environment / credentials
+.env
+.env.*
+!.env.example

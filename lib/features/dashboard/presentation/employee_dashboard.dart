@@ -226,9 +226,9 @@ class _AttendanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final present = data['present'] ?? 0;
-    final absent = data['absent'] ?? 0;
-    final late = data['late'] ?? 0;
+    final present = data['presentDays'] ?? data['present'] ?? 0;
+    final absent = data['absentDays'] ?? data['absent'] ?? 0;
+    final late = data['lateDays'] ?? data['late'] ?? 0;
 
     return CustomCard(
       padding: AppSizes.p16,

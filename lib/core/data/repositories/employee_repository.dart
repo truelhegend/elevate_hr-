@@ -1,68 +1,116 @@
-import '../datasources/api_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user.dart';
 
 class EmployeeRepository {
-  final ApiService api;
+  final SupabaseClient client;
 
-  EmployeeRepository({required this.api});
+  EmployeeRepository({required this.client});
+
+  static const _directoryColumns =
+      'id,first_name,last_name,avatar_url,department,position,role,performance_score';
+
+  String get _uid {
+    final id = client.auth.currentUser?.id;
+    if (id == null) throw Exception('Not authenticated');
+    return id;
+  }
 
   Future<User> getProfile() async {
-    final response = await api.get('/employees/me');
-    final data = response.data['data'];
-    if (data == null) throw Exception('Failed to get profile');
-    return User.fromJson(data);
+    final data = await client.rpc('my_profile');
+    if (data is! Map) throw Exception('Failed to get profile');
+    return User.fromJson(Map<String, dynamic>.from(data));
   }
 
   Future<User> getEmployee(String id) async {
-    final response = await api.get('/employees/$id');
-    final data = response.data['data'];
+    final data = await client
+        .from('profiles')
+        .select(_directoryColumns)
+        .eq('id', id)
+        .maybeSingle();
     if (data == null) throw Exception('Employee not found');
     return User.fromJson(data);
   }
 
-  Future<List<User>> getEmployees({String? departmentId, String? role, String? search, int page = 1, int limit = 20}) async {
-    final params = <String, dynamic>{
-      'page': page,
-      'limit': limit,
-    };
-    if (departmentId != null) params['departmentId'] = departmentId;
-    if (role != null) params['role'] = role;
-    if (search != null) params['search'] = search;
+  Future<List<User>> getEmployees({
+    String? departmentId,
+    String? role,
+    String? search,
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final safePage = page < 1 ? 1 : page;
+    final safeLimit = limit.clamp(1, 100);
+    final start = (safePage - 1) * safeLimit;
 
-    final response = await api.get('/employees', queryParameters: params);
-    final data = response.data['data'];
-    if (data == null) return [];
-    final items = data['data'] as List<dynamic>? ?? [];
-    return items.map((e) => User.fromJson(e as Map<String, dynamic>)).toList();
+    var query = client.from('profiles').select(_directoryColumns);
+
+    if (departmentId != null && departmentId.isNotEmpty) {
+      query = query.eq('department', departmentId);
+    }
+    if (role != null && role.isNotEmpty) {
+      query = query.eq('role', role.toUpperCase());
+    }
+    if (search != null && search.trim().isNotEmpty) {
+      // Strip characters that would break the PostgREST or-filter grammar.
+      final term = search.trim().replaceAll(RegExp(r'[,()]'), ' ');
+      query = query.or(
+        'first_name.ilike.%$term%,last_name.ilike.%$term%,employee_id.ilike.%$term%',
+      );
+    }
+
+    final rows = await query
+        .order('first_name')
+        .order('last_name')
+        .range(start, start + safeLimit - 1);
+
+    return List<Map<String, dynamic>>.from(rows)
+        .map(User.fromJson)
+        .toList(growable: false);
   }
 
-  Future<User> updateProfile(String id, {String? firstName, String? lastName, String? phone, String? position, String? departmentId, String? avatarUrl}) async {
-    final body = <String, dynamic>{};
-    if (firstName != null) body['firstName'] = firstName;
-    if (lastName != null) body['lastName'] = lastName;
-    if (phone != null) body['phone'] = phone;
-    if (position != null) body['position'] = position;
-    if (departmentId != null) body['departmentId'] = departmentId;
-    if (avatarUrl != null) body['avatarUrl'] = avatarUrl;
+  Future<User> updateProfile(
+    String id, {
+    String? firstName,
+    String? lastName,
+    String? phone,
+    String? position,
+    String? departmentId,
+    String? avatarUrl,
+  }) async {
+    final data = await client.rpc('update_profile', params: {
+      'p_user_id': id,
+      'p_first_name': firstName,
+      'p_last_name': lastName,
+      'p_phone': phone,
+      'p_position': position,
+      'p_avatar_url': avatarUrl,
+    });
 
-    final response = await api.patch('/employees/$id', data: body);
-    final data = response.data['data'];
-    if (data == null) throw Exception('Failed to update profile');
-    return User.fromJson(data);
+    if (data is! Map) throw Exception('Failed to update profile');
+    return User.fromJson(Map<String, dynamic>.from(data));
   }
 
   Future<void> changePassword(String currentPassword, String newPassword) async {
-    await api.post('/employees/change-password', data: {
-      'currentPassword': currentPassword,
-      'newPassword': newPassword,
-    });
+    final email = client.auth.currentUser?.email;
+    if (email == null) throw Exception('Not authenticated');
+
+    // Supabase does not ask for the old password when updating a user, so
+    // re-authenticate first to keep the old Express behaviour.
+    await client.auth.signInWithPassword(email: email, password: currentPassword);
+    await client.auth.updateUser(UserAttributes(password: newPassword));
   }
 
   Future<List<User>> getTeamMembers() async {
-    final response = await api.get('/employees/manager/team');
-    final data = response.data['data'];
-    if (data == null) return [];
-    final items = data as List<dynamic>;
-    return items.map((e) => User.fromJson(e as Map<String, dynamic>)).toList();
+    final profile = await getProfile();
+    final rows = await client
+        .from('profiles')
+        .select(_directoryColumns)
+        .eq('department', profile.department)
+        .neq('id', _uid)
+        .order('first_name');
+
+    return List<Map<String, dynamic>>.from(rows)
+        .map(User.fromJson)
+        .toList(growable: false);
   }
 }

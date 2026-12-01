@@ -36,33 +36,44 @@ class PerformanceData {
   }
 
   factory PerformanceData.fromJson(Map<String, dynamic> json) {
+    dynamic pick(List<String> keys) {
+      for (final key in keys) {
+        final value = json[key];
+        if (value != null) return value;
+      }
+      return null;
+    }
+
+    final month = pick(['month']);
+    final year = pick(['year']);
+
     return PerformanceData(
-      userId: json['employeeId'] ?? '',
-      userName: '',
-      overallScore: (json['overallScore'] ?? 0).toDouble(),
+      userId: pick(['user_id', 'userId', 'employeeId']) ?? '',
+      userName: pick(['user_name', 'userName']) ?? '',
+      overallScore: (pick(['overall_score', 'overallScore']) as num?)?.toDouble() ?? 0,
       categoryScores: {
-        'Attendance': (json['attendanceScore'] ?? 0).toDouble(),
-        'Punctuality': (json['punctualityScore'] ?? 0).toDouble(),
-        'Productivity': (json['productivityScore'] ?? 0).toDouble(),
-        'Compliance': (json['complianceScore'] ?? 0).toDouble(),
+        'Attendance': (pick(['attendance_score', 'attendanceScore']) as num?)?.toDouble() ?? 0,
+        'Punctuality': (pick(['punctuality_score', 'punctualityScore']) as num?)?.toDouble() ?? 0,
+        'Productivity': (pick(['productivity_score', 'productivityScore']) as num?)?.toDouble() ?? 0,
+        'Compliance': (pick(['compliance_score', 'complianceScore']) as num?)?.toDouble() ?? 0,
       },
-      lastReviewDate: json['calculatedAt'] != null
-          ? DateTime.tryParse(json['calculatedAt'])
+      lastReviewDate: pick(['calculated_at', 'calculatedAt']) != null
+          ? DateTime.tryParse(pick(['calculated_at', 'calculatedAt']).toString())
           : null,
-      period: json['month'] != null && json['year'] != null
-          ? '${json['year']}-${(json['month'] as int).toString().padLeft(2, '0')}'
+      period: month != null && year != null
+          ? '$year-${month.toString().padLeft(2, '0')}'
           : null,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'employeeId': userId,
-      'overallScore': overallScore,
-      'attendanceScore': categoryScores['Attendance'],
-      'punctualityScore': categoryScores['Punctuality'],
-      'productivityScore': categoryScores['Productivity'],
-      'complianceScore': categoryScores['Compliance'],
+      'user_id': userId,
+      'overall_score': overallScore,
+      'attendance_score': categoryScores['Attendance'],
+      'punctuality_score': categoryScores['Punctuality'],
+      'productivity_score': categoryScores['Productivity'],
+      'compliance_score': categoryScores['Compliance'],
     };
   }
 
@@ -108,8 +119,8 @@ class PerformanceTrend {
   });
 
   factory PerformanceTrend.fromJson(Map<String, dynamic> json) {
-    final m = (json['month'] as int?) ?? 1;
-    final y = (json['year'] as int?) ?? 2026;
+    final m = (json['month'] as num?)?.toInt() ?? 1;
+    final y = (json['year'] as num?)?.toInt() ?? DateTime.now().year;
     final monthNames = [
       'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
@@ -117,7 +128,7 @@ class PerformanceTrend {
     final clampedMonth = m.clamp(1, 12);
     return PerformanceTrend(
       period: monthNames[clampedMonth - 1],
-      score: (json['overallScore'] ?? 0).toDouble(),
+      score: (json['overall_score'] ?? json['overallScore'] ?? 0).toDouble(),
       date: DateTime(y, clampedMonth),
     );
   }

@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,11 +20,38 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   List<models.AppNotification> _notifications = [];
   bool _isLoading = true;
+  StreamSubscription<List<models.AppNotification>>? _subscription;
 
   @override
   void initState() {
     super.initState();
     _loadData();
+    _subscribe();
+  }
+
+  /// Live feed. Realtime applies RLS, so only this user's rows arrive.
+  void _subscribe() {
+    _subscription = ref
+        .read(notificationRepositoryProvider)
+        .watchNotifications()
+        .listen(
+      (notifications) {
+        if (!mounted) return;
+        setState(() {
+          _notifications = notifications;
+          _isLoading = false;
+        });
+      },
+      onError: (_) {
+        if (mounted) setState(() => _isLoading = false);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadData() async {

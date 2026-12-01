@@ -29,6 +29,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _rememberMe = false;
   bool _isLoading = false;
   bool _biometricsAvailable = false;
+  bool _hasSavedSession = false;
 
   late final GoogleSignIn _googleSignIn = GoogleSignIn(
     clientId: AppConfig.googleWebClientId.isNotEmpty ? AppConfig.googleWebClientId : null,
@@ -39,6 +40,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     _checkBiometrics();
+    // Biometrics only make sense once this device holds a Supabase session.
+    _hasSavedSession = ref.read(authRepositoryProvider).hasSavedSession;
   }
 
   Future<void> _checkBiometrics() async {
@@ -91,29 +94,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = true);
 
     final authenticated = await ref.read(biometricServiceProvider).authenticate();
-    if (authenticated && mounted) {
-      try {
-        final authNotifier = ref.read(authStateProvider.notifier);
-        await authNotifier.checkAuthStatus();
-        if (mounted) {
-          setState(() => _isLoading = false);
-          context.go('/dashboard');
-        }
-      } catch (e) {
-        if (mounted) {
-          setState(() => _isLoading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Biometric login failed: $e'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
+    if (!authenticated) {
+      if (mounted) setState(() => _isLoading = false);
+      return;
+    }
+
+    final authNotifier = ref.read(authStateProvider.notifier);
+    final success = await authNotifier.biometricLogin();
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (success) {
+      context.go('/dashboard');
     } else {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+      final error = ref.read(authStateProvider).error;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error ?? 'Biometric login failed'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -305,8 +306,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                     TextButton(
-                      onPressed: () {
-                        // Navigate to forgot password
+                      onPressed: () async {
+                        final email = _emailController.text.trim();
+                        if (email.isEmpty || !email.contains('@')) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Enter your email address first'),
+                              backgroundColor: Colors.orange,
+                            ),
+                          );
+                          return;
+                        }
+                        try {
+                          await ref.read(authRepositoryProvider).forgotPassword(email);
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Password reset email sent'),
+                                backgroundColor: AppColors.success,
+                              ),
+                            );
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Could not send reset email: $e'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                        }
                       },
                       child: Text(
                         AppStrings.forgotPassword,
@@ -333,7 +363,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 16),
 
                 // Biometric login
-                if (_biometricsAvailable)
+                if (_biometricsAvailable && _hasSavedSession)
                   PrimaryButton(
                     text: AppStrings.loginWithBiometrics,
                     onPressed: _handleBiometricLogin,
@@ -344,54 +374,56 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                 const SizedBox(height: 24),
 
-                // Divider
-                Row(
-                  children: [
-                    const Expanded(child: Divider(color: AppColors.grey200)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        AppStrings.orContinueWith,
-                        style: GoogleFonts.inter(
-                          fontSize: AppSizes.s12,
-                          color: AppColors.grey400,
+                // Social login is only offered when a Google client ID is set.
+                if (AppConfig.googleSignInSupported) ...[
+                  Row(
+                    children: [
+                      const Expanded(child: Divider(color: AppColors.grey200)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(
+                          AppStrings.orContinueWith,
+                          style: GoogleFonts.inter(
+                            fontSize: AppSizes.s12,
+                            color: AppColors.grey400,
+                          ),
                         ),
                       ),
-                    ),
-                    const Expanded(child: Divider(color: AppColors.grey200)),
-                  ],
-                ).animate().fadeIn(delay: 900.ms, duration: 600.ms),
+                      const Expanded(child: Divider(color: AppColors.grey200)),
+                    ],
+                  ).animate().fadeIn(delay: 900.ms, duration: 600.ms),
 
-                const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-                // Social login buttons
-                Row(
-                  children: [
-                    Expanded(
-                      child: _SocialButton(
-                        icon: Icons.g_mobiledata_rounded,
-                        label: 'Google',
-                        onTap: _handleGoogleLogin,
+                  // Social login buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _SocialButton(
+                          icon: Icons.g_mobiledata_rounded,
+                          label: 'Google',
+                          onTap: _handleGoogleLogin,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _SocialButton(
-                        icon: Icons.apple_rounded,
-                        label: 'Apple',
-                        onTap: () {},
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _SocialButton(
+                          icon: Icons.apple_rounded,
+                          label: 'Apple',
+                          onTap: () {},
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _SocialButton(
-                        icon: Icons.business_rounded,
-                        label: 'SSO',
-                        onTap: () {},
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _SocialButton(
+                          icon: Icons.business_rounded,
+                          label: 'SSO',
+                          onTap: () {},
+                        ),
                       ),
-                    ),
-                  ],
-                ).animate().fadeIn(delay: 1000.ms, duration: 600.ms),
+                    ],
+                  ).animate().fadeIn(delay: 1000.ms, duration: 600.ms),
+                ],
 
                 const SizedBox(height: 32),
 

@@ -44,15 +44,26 @@ class AppNotification {
   }
 
   factory AppNotification.fromJson(Map<String, dynamic> json) {
+    dynamic pick(List<String> keys) {
+      for (final key in keys) {
+        final value = json[key];
+        if (value != null) return value;
+      }
+      return null;
+    }
+
+    final data = pick(['data']);
+    final isRead = pick(['is_read', 'isRead']);
+
     return AppNotification(
-      id: json['id'] ?? '',
-      title: json['title'] ?? '',
-      message: json['message'] ?? '',
-      type: _parseType(json['type']),
-      timestamp: DateTime.tryParse(json['createdAt'] ?? '') ?? DateTime.now(),
-      isRead: json['isRead'] ?? false,
-      actionRoute: json['actionRoute'],
-      data: json['data'] is Map ? Map<String, dynamic>.from(json['data']) : null,
+      id: pick(['id']) ?? '',
+      title: pick(['title']) ?? '',
+      message: pick(['message']) ?? '',
+      type: _parseType(pick(['type'])),
+      timestamp: DateTime.tryParse(pick(['created_at', 'createdAt'])?.toString() ?? '') ?? DateTime.now(),
+      isRead: isRead is bool ? isRead : false,
+      actionRoute: pick(['action_route', 'actionRoute']),
+      data: data is Map ? Map<String, dynamic>.from(data) : null,
     );
   }
 

@@ -18,8 +18,8 @@ dependencies:
   # Routing
   go_router: ^14.8.1
 
-  # Network
-  dio: ^5.7.0
+  # Network / backend
+  supabase_flutter: ^2.9.0
 
   # Storage
   shared_preferences: ^2.3.5
