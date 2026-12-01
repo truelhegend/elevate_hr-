@@ -40,7 +40,8 @@ supabase db push
 ```
 
 or paste each file in `supabase/migrations/` into the SQL editor in filename
-order.
+order. The migrations are idempotent, so re-running them after a partial SQL
+editor failure is safe.
 
 ### 2. Configure the client
 
@@ -61,7 +62,9 @@ Optional:
   Cloud console.
 - `--dart-define=SEED_PASSWORD=<password>` is only read by the scripts.
 
-A `.env.example` documents the same variables for tooling that reads `.env`.
+A `.env.example` documents the same variables. The import/verify scripts also
+read a repo-root `.env` automatically, so the keys can be kept out of shell
+history.
 
 ### 3. Import the demo data (optional)
 

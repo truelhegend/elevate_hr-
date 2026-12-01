@@ -2,7 +2,7 @@
 /**
  * Verify the Elevate HR Supabase backend: auth, RLS isolation and business RPCs.
  *
- * Usage:
+ * Usage (env vars may also be placed in the repo-root .env):
  *   cd scripts && npm install
  *   SUPABASE_URL=https://xxxx.supabase.co \
  *   SUPABASE_ANON_KEY=... \
@@ -20,7 +20,13 @@
  * PostgREST range query.
  */
 
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+dotenv.config({ path: path.join(ROOT, '.env') });
 
 const url = process.env.SUPABASE_URL;
 const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -263,7 +269,10 @@ async function main() {
   check('anonymous client cannot read profiles', anonRead.error !== null);
 
   const empSeesCeo = await employee.client.from('profiles').select('id').eq('id', ceo.user.id);
-  check('employee cannot read another profile', empSeesCeo.error === null && (empSeesCeo.data || []).length === 0);
+  check('employee can read a coworker directory row', empSeesCeo.error === null && (empSeesCeo.data || []).length === 1);
+
+  const empSeesCeoEmail = await employee.client.from('profiles').select('email').eq('id', ceo.user.id);
+  check('employee cannot read another user\'s email through profiles', empSeesCeoEmail.error !== null);
 
   const empDirectory = await employee.client
     .from('profiles')

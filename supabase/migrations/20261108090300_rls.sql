@@ -45,13 +45,19 @@ grant select on public.notifications to authenticated;
 grant update (is_read) on public.notifications to authenticated;
 
 -- profiles ------------------------------------------------------------------
+drop policy if exists profiles_select on public.profiles;
+
 create policy profiles_select on public.profiles
   for select to authenticated
-  using (public.can_view_profile(id));
+  using (true);
 
--- read is self / management / leave-linked; writes go through update_profile().
+-- Every authenticated user may read the directory columns. Email and phone are
+-- excluded by the column grant above and returned only by my_profile().
+-- Writes go through update_profile().
 
 -- attendance ----------------------------------------------------------------
+drop policy if exists attendance_select on public.attendance;
+
 create policy attendance_select on public.attendance
   for select to authenticated
   using (user_id = auth.uid() or public.is_management());
@@ -59,9 +65,13 @@ create policy attendance_select on public.attendance
 -- writes happen only through clock_in() / clock_out() / mark_remote().
 
 -- leave_requests ------------------------------------------------------------
+drop policy if exists leave_requests_select on public.leave_requests;
+
 create policy leave_requests_select on public.leave_requests
   for select to authenticated
   using (user_id = auth.uid() or public.is_management());
+
+drop policy if exists leave_requests_insert on public.leave_requests;
 
 create policy leave_requests_insert on public.leave_requests
   for insert to authenticated
@@ -70,6 +80,8 @@ create policy leave_requests_insert on public.leave_requests
 -- no update/delete: approve, reject and cancel are SECURITY DEFINER RPCs.
 
 -- leave_approvals -----------------------------------------------------------
+drop policy if exists leave_approvals_select on public.leave_approvals;
+
 create policy leave_approvals_select on public.leave_approvals
   for select to authenticated
   using (
@@ -82,14 +94,20 @@ create policy leave_approvals_select on public.leave_approvals
   );
 
 -- leave_balances ------------------------------------------------------------
+drop policy if exists leave_balances_select on public.leave_balances;
+
 create policy leave_balances_select on public.leave_balances
   for select to authenticated
   using (user_id = auth.uid() or public.is_management());
 
 -- notifications -------------------------------------------------------------
+drop policy if exists notifications_select on public.notifications;
+
 create policy notifications_select on public.notifications
   for select to authenticated
   using (user_id = auth.uid());
+
+drop policy if exists notifications_update_read on public.notifications;
 
 create policy notifications_update_read on public.notifications
   for update to authenticated
@@ -97,6 +115,8 @@ create policy notifications_update_read on public.notifications
   with check (user_id = auth.uid());
 
 -- performance ---------------------------------------------------------------
+drop policy if exists performance_select on public.performance;
+
 create policy performance_select on public.performance
   for select to authenticated
   using (user_id = auth.uid() or public.is_management());

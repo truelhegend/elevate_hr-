@@ -73,6 +73,8 @@ begin
 end;
 $$;
 
+drop trigger if exists leave_requests_validate on public.leave_requests;
+
 create trigger leave_requests_validate
   before insert on public.leave_requests
   for each row execute function public.validate_leave_request();
@@ -123,6 +125,8 @@ begin
   return new;
 end;
 $$;
+
+drop trigger if exists leave_requests_route_approvals on public.leave_requests;
 
 create trigger leave_requests_route_approvals
   after insert on public.leave_requests

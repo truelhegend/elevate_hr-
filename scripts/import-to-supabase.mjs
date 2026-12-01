@@ -4,7 +4,7 @@
  *
  * Source: supabase/seed/db.json (the dataset that used to live in backend/db.json).
  *
- * Usage:
+ * Usage (env vars may also be placed in the repo-root .env):
  *   cd scripts && npm install
  *   SUPABASE_URL=https://xxxx.supabase.co \
  *   SUPABASE_SERVICE_ROLE_KEY=... \
@@ -23,9 +23,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
+dotenv.config({ path: path.join(ROOT, '.env') });
 const SEED_PATH = path.join(ROOT, 'supabase', 'seed', 'db.json');
 
 const args = new Set(process.argv.slice(2));
@@ -110,7 +112,9 @@ async function insertChunked(table, rows, { onConflict } = {}) {
   for (const part of chunk(rows, 200)) {
     const query = supabase.from(table).upsert(part, onConflict ? { onConflict } : undefined);
     const { error } = await query;
-    if (error) throw new Error(`${table}: ${error.message}`);
+    if (error) {
+      throw new Error(`${table}: ${error.message}${error.details ? ` (${error.details})` : ''}`);
+    }
   }
 }
 
@@ -266,17 +270,29 @@ async function main() {
   await insertChunked('leave_approvals', approvals, { onConflict: 'id' });
   console.log(`leave_approvals: ${approvals.length}`);
 
-  const notifications = (db.notifications || []).map((row) => ({
-    id: row.id,
-    user_id: mapId(row.userId),
-    title: row.title,
-    message: row.message,
-    type: row.type,
-    is_read: row.isRead,
-    action_route: row.actionRoute,
-    data: row.data ?? {},
-    created_at: shiftTimestamp(row.createdAt),
-  }));
+  // Starter projects may have a legacy `body` column that is NOT NULL. Detect
+  // it so the same importer works with both the canonical and legacy schema.
+  const { error: bodyProbeError } = await supabase
+    .from('notifications')
+    .select('body')
+    .limit(0);
+  const hasLegacyBodyColumn = !bodyProbeError;
+
+  const notifications = (db.notifications || []).map((row) => {
+    const payload = {
+      id: row.id,
+      user_id: mapId(row.userId),
+      title: row.title,
+      message: row.message,
+      type: row.type,
+      is_read: row.isRead,
+      action_route: row.actionRoute,
+      data: row.data ?? {},
+      created_at: shiftTimestamp(row.createdAt),
+    };
+    if (hasLegacyBodyColumn) payload.body = payload.message;
+    return payload;
+  });
   await insertChunked('notifications', notifications, { onConflict: 'id' });
   console.log(`notifications: ${notifications.length}`);
 

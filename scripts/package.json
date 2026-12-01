@@ -8,6 +8,7 @@
     "verify": "node verify-supabase.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.49.1"
+    "@supabase/supabase-js": "^2.49.1",
+    "dotenv": "^16.4.5"
   }
 }
