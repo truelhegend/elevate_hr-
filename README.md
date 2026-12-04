@@ -14,6 +14,7 @@ supabase/
 scripts/
   import-to-supabase.mjs   seeds a Supabase project from seed/db.json
   verify-supabase.mjs      live auth / RLS / business-logic checks
+  verify-chat.mjs          live chat / RLS / Realtime checks
 ```
 
 Access control lives in the database:
@@ -103,6 +104,15 @@ node verify-supabase.mjs
 
 It creates and then removes temporary users, balances and leave requests. The
 service-role key is mandatory so the fixtures can be cleaned up.
+
+`scripts/verify-chat.mjs` covers the chat migration separately: room listing,
+message persistence, unread counts, RLS isolation and Realtime delivery. It
+also removes the test messages it creates.
+
+```bash
+cd scripts
+npm run verify:chat
+```
 
 ## Demo accounts
 

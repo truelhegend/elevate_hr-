@@ -5,7 +5,8 @@
   "description": "One-off import and verification scripts for the Supabase migration.",
   "scripts": {
     "import": "node import-to-supabase.mjs",
-    "verify": "node verify-supabase.mjs"
+    "verify": "node verify-supabase.mjs",
+    "verify:chat": "node verify-chat.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",
