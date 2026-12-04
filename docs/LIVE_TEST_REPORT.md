@@ -34,32 +34,39 @@ and chat surfaces.
   direct conversations, and every account is a member of
   **Company Announcements**.
 
-## Per-account phone rundown (pre-1.0.4 capture)
+## Per-account phone rundown (`1.0.4`, captured on-device)
 
-Captured through the real UI with `scripts/phone-audit.py`.
+Captured through the real UI with `scripts/phone-audit.py`. **10/10 accounts
+completed with all five tabs captured and zero screen errors.**
 
 | Account | Role | Dashboard | Performance | Team | Chat | Profile |
 | --- | --- | --- | --- | --- | --- | --- |
-| Michael Brown | CEO | Company totals, department rankings, predictive insights | 96 / Excellent | Team list | Sarah, HR, Engineering | Executive |
-| Sarah Johnson | ADMIN | HR overview, notifications | 88 / Good | Team list | Michael, HR, Engineering, Jessica | Human Resources |
-| James Anderson | MANAGER | Engineering overview | 83 / Good | Team list | Engineering Team | Engineering |
-| Emily Chen | MANAGER | Marketing overview | 87 / Good | Team list | Empty → seeded (Michael, Ashley, Company) | Marketing |
-| Jessica Williams | EMPLOYEE | Personal overview | 78 / Grade C | Empty → new notice | Engineering, Sarah | Engineering |
-| David Martinez | EMPLOYEE | Personal overview | 78 / Grade C | Empty → new notice | Engineering | Engineering |
-| Ashley Garcia | EMPLOYEE | Personal overview | 88 / Good | Empty → new notice | Empty → seeded (Emily, Company) | Marketing |
-| Robert Taylor | EMPLOYEE | Personal overview | 90 / Excellent | Empty → new notice | Empty → seeded (Sarah, Company) | Finance |
-| Amanda Lee | EMPLOYEE | Personal overview | 90 / Excellent | Empty → new notice | HR Department | Human Resources |
-| Daniel Wilson | EMPLOYEE | Personal overview (crash fixed) | 85 / Good | Empty → new notice | Engineering | Engineering |
+| Michael Brown | CEO | Company totals, department rankings, predictive insights | 96 / Excellent | Team list | Sarah, HR, Emily, Company | Executive |
+| Sarah Johnson | ADMIN | HR overview, notifications | 88 / Good | Team list | Robert, Michael, HR, Engineering, Company, Jessica | Human Resources |
+| James Anderson | MANAGER | Engineering team overview | 83 / Good | Team list | Engineering, Company | Engineering |
+| Emily Chen | MANAGER | Marketing team overview | 87 / Good | Team list | Ashley, Michael, Company | Marketing |
+| Jessica Williams | EMPLOYEE | Personal overview | 78 / Average (C) | Read-only notice | Engineering, Company, Sarah | Engineering |
+| David Martinez | EMPLOYEE | Personal overview | 78 / Average (C) | Read-only notice | Engineering, Company | Engineering |
+| Ashley Garcia | EMPLOYEE | Personal overview | 88 / Good | Read-only notice | Emily, Company | Marketing |
+| Robert Taylor | EMPLOYEE | Personal overview | 90 / Excellent | Read-only notice | Sarah, Company | Finance |
+| Amanda Lee | EMPLOYEE | Personal overview | 90 / Excellent | Read-only notice | HR, Company | Human Resources |
+| Daniel Wilson | EMPLOYEE | Personal overview (crash fixed) | 85 / Good | Read-only notice | Engineering, Company | Engineering |
+
+Management accounts still see the live team-status list; employee accounts see
+the new read-only availability notice.
 
 ## Fixes in 1.0.4
 
 - Employee dashboard no longer throws
   `NoSuchMethodError: Class 'NotificationType' has no instance getter 'name'`.
+  Verified on Daniel's device dashboard: full render, no error widget, no
+  exception in logcat.
 - Notification icon/colour mapping and chat message-type parsing now use
   enum-safe switches.
 - Employees get a clear read-only Team availability notice instead of
   “No team members found”.
-- Chat conversations seeded for the three empty accounts.
+- Chat conversations seeded for the three empty accounts; verified on-device
+  for Emily, Ashley and Robert. Every account also sees Company Announcements.
 
 ## Known limitations
 

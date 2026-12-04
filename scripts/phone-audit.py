@@ -17,14 +17,14 @@ PASSWORD = "password123"
 ACCOUNTS = [
     ("michael@elevatehr.com", "Michael Brown", "CEO"),
     ("sarah@elevatehr.com", "Sarah Johnson", "ADMIN"),
-    ("james@elevatehr.com", "James Wilson", "MANAGER"),
-    ("emily@elevatehr.com", "Emily Davis", "MANAGER"),
-    ("jessica@elevatehr.com", "Jessica Martinez", "EMPLOYEE"),
-    ("david@elevatehr.com", "David Anderson", "EMPLOYEE"),
-    ("ashley@elevatehr.com", "Ashley Thomas", "EMPLOYEE"),
+    ("james@elevatehr.com", "James Anderson", "MANAGER"),
+    ("emily@elevatehr.com", "Emily Chen", "MANAGER"),
+    ("jessica@elevatehr.com", "Jessica Williams", "EMPLOYEE"),
+    ("david@elevatehr.com", "David Martinez", "EMPLOYEE"),
+    ("ashley@elevatehr.com", "Ashley Garcia", "EMPLOYEE"),
     ("robert@elevatehr.com", "Robert Taylor", "EMPLOYEE"),
-    ("amanda@elevatehr.com", "Amanda White", "EMPLOYEE"),
-    ("daniel@elevatehr.com", "Daniel Harris", "EMPLOYEE"),
+    ("amanda@elevatehr.com", "Amanda Lee", "EMPLOYEE"),
+    ("daniel@elevatehr.com", "Daniel Wilson", "EMPLOYEE"),
 ]
 TABS = ["Dashboard", "Performance", "Team", "Chat", "Profile"]
 
