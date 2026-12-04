@@ -20,16 +20,28 @@ import '../data/models/user.dart';
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  // Keep one router instance. Watching auth state here used to rebuild the
+  // router on every auth change, which reset navigation to /splash and could
+  // trap the app on the splash screen.
+  final authStateListenable = ValueNotifier<AuthState>(
+    ref.read(authStateProvider),
+  );
+  ref.listen<AuthState>(
+    authStateProvider,
+    (_, next) => authStateListenable.value = next,
+  );
+  ref.onDispose(authStateListenable.dispose);
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/splash',
+    refreshListenable: authStateListenable,
     redirect: (context, state) {
-      final isOnAuthRoute = state.matchedLocation == '/login' ||
+      final isOnAuthRoute =
+          state.matchedLocation == '/login' ||
           state.matchedLocation == '/onboarding' ||
           state.matchedLocation == '/splash';
-      final isAuthenticated = authState.isAuthenticated;
+      final isAuthenticated = authStateListenable.value.isAuthenticated;
 
       if (!isAuthenticated && !isOnAuthRoute) {
         return '/login';
@@ -48,14 +60,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => DashboardShell(
-          navigationShell: navigationShell,
-        ),
+        builder: (context, state, navigationShell) =>
+            DashboardShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             routes: [

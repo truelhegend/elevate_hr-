@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,7 +23,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   }
 
   Future<void> _initializeApp() async {
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 700));
 
     if (!mounted) return;
 
@@ -59,10 +59,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              AppColors.primary,
-              AppColors.primaryDark,
-            ],
+            colors: [AppColors.primary, AppColors.primaryDark],
           ),
         ),
         child: Column(
@@ -70,25 +67,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           children: [
             // Logo
             Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(AppSizes.r24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.2),
-                    blurRadius: 30,
-                    offset: const Offset(0, 10),
+                  width: 120,
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(AppSizes.r24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 30,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: const Icon(
-                Icons.psychology_rounded,
-                size: 64,
-                color: AppColors.primary,
-              ),
-            )
+                  child: const Icon(
+                    Icons.psychology_rounded,
+                    size: 64,
+                    color: AppColors.primary,
+                  ),
+                )
                 .animate()
                 .fadeIn(duration: 600.ms)
                 .scale(
@@ -102,22 +99,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
 
             // App Name
             Text(
-              AppStrings.appName,
-              style: GoogleFonts.inter(
-                fontSize: 36,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                letterSpacing: 1.2,
-              ),
-            )
+                  AppStrings.appName,
+                  style: GoogleFonts.inter(
+                    fontSize: 36,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    letterSpacing: 1.2,
+                  ),
+                )
                 .animate()
                 .fadeIn(delay: 300.ms, duration: 600.ms)
-                .slideY(
-                  begin: 0.3,
-                  end: 0,
-                  delay: 300.ms,
-                  duration: 600.ms,
-                ),
+                .slideY(begin: 0.3, end: 0, delay: 300.ms, duration: 600.ms),
 
             const SizedBox(height: 8),
 
@@ -130,9 +122,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 color: Colors.white.withValues(alpha: 0.8),
                 letterSpacing: 0.5,
               ),
-            )
-                .animate()
-                .fadeIn(delay: 500.ms, duration: 600.ms),
+            ).animate().fadeIn(delay: 500.ms, duration: 600.ms),
 
             const SizedBox(height: 60),
 

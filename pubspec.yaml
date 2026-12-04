@@ -1,7 +1,7 @@
 name: elevate_hr
 description: "AI-Powered Leave & Workforce Performance Management System"
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.12.2

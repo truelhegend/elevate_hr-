@@ -61,9 +61,19 @@ class AuthRepository {
     }
 
     try {
-      await _loadProfile();
+      // A slow or blocked network must never leave the splash screen spinning.
+      await _loadProfile().timeout(const Duration(seconds: 5));
       return true;
     } catch (_) {
+      // The refresh session is still on this device, so open the app with the
+      // cached profile instead of forcing a login when the backend is slow.
+      final cachedUser = storage.currentUser;
+      if (cachedUser != null) {
+        _currentUser = cachedUser;
+        _isAuthenticated = true;
+        return true;
+      }
+
       _isAuthenticated = false;
       return false;
     }
