@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../datasources/local_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide LocalStorage;
+import 'datasources/local_storage.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/employee_repository.dart';
 import 'repositories/leave_repository.dart';

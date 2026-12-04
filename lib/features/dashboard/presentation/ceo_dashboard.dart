@@ -119,8 +119,6 @@ class _CompanyKPIs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final totalEmployees = dashboardStats['totalEmployees'] ?? 0;
-    final pendingApprovals = dashboardStats['pendingApprovals'] ?? 0;
-    final leaveStats = dashboardStats['leaveStats'] as Map<String, dynamic>? ?? {};
     final todayAttendance = dashboardStats['todayAttendance'] as Map<String, dynamic>? ?? {};
     final presentCount = todayAttendance['present'] ?? 0;
     final attendanceRate = totalEmployees > 0 ? (presentCount / totalEmployees * 100).toInt() : 0;
@@ -310,7 +308,6 @@ class _PredictiveInsights extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topDepartments = insights['topDepartments'] as List<dynamic>? ?? [];
-    final bottomDepartments = insights['bottomDepartments'] as List<dynamic>? ?? [];
     final pendingActions = insights['pendingActions'] ?? 0;
     final absenteeismRate = (insights['absenteeismRate'] as num?)?.toDouble() ?? 0;
 

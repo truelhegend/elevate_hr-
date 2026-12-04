@@ -128,14 +128,10 @@ class _RoleDashboard extends ConsumerWidget {
 
     if (user == null) return const EmployeeDashboard();
 
-    switch (user.role) {
-      case UserRole.ceo:
-        return const CeoDashboard();
-      case UserRole.manager:
-        return const ManagerDashboard();
-      case UserRole.employee:
-      case UserRole.admin:
-        return const EmployeeDashboard();
-    }
+    return switch (user.role) {
+      UserRole.ceo => const CeoDashboard(),
+      UserRole.manager => const ManagerDashboard(),
+      UserRole.employee || UserRole.admin => const EmployeeDashboard(),
+    };
   }
 }

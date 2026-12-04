@@ -34,7 +34,11 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen>
   Future<void> _loadData() async {
     try {
       final results = await Future.wait([
-        ref.read(performanceRepositoryProvider).getMyScore().catchError((_) => null),
+        ref
+            .read(performanceRepositoryProvider)
+            .getMyScore()
+            .then<PerformanceData?>((value) => value)
+            .catchError((_) => null),
         ref.read(performanceRepositoryProvider).getMyHistory().catchError((_) => <PerformanceTrend>[]),
       ]);
 

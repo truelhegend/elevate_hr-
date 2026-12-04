@@ -7,7 +7,9 @@ import 'package:percent_indicator/circular_percent_indicator.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/data/models/attendance.dart';
 import '../../../core/data/models/leave.dart';
+import '../../../core/data/models/notification.dart';
 import '../../../core/data/models/performance.dart';
 import '../../../core/data/providers.dart';
 import '../../../shared/widgets/custom_card.dart';
@@ -48,7 +50,11 @@ class _EmployeeDashboardState extends ConsumerState<EmployeeDashboard> {
       }
 
       final results = await Future.wait([
-        ref.read(performanceRepositoryProvider).getMyScore().catchError((_) => null),
+        ref
+            .read(performanceRepositoryProvider)
+            .getMyScore()
+            .then<PerformanceData?>((value) => value)
+            .catchError((_) => null),
         ref.read(attendanceRepositoryProvider).getAttendanceStats().catchError((_) => <String, dynamic>{}),
         ref.read(leaveRepositoryProvider).getLeaveBalance().catchError((_) => <LeaveBalance>[]),
         ref.read(notificationRepositoryProvider).getUnreadCount().catchError((_) => 0),
@@ -510,8 +516,14 @@ class _RecentActivitiesState extends ConsumerState<_RecentActivities> {
   Future<void> _loadData() async {
     try {
       final results = await Future.wait([
-        ref.read(notificationRepositoryProvider).getNotifications().catchError((_) => <dynamic>[]),
-        ref.read(attendanceRepositoryProvider).getMyRecords(page: 1, limit: 3).catchError((_) => <dynamic>[]),
+        ref
+            .read(notificationRepositoryProvider)
+            .getNotifications()
+            .catchError((_) => <AppNotification>[]),
+        ref
+            .read(attendanceRepositoryProvider)
+            .getMyRecords(page: 1, limit: 3)
+            .catchError((_) => <AttendanceRecord>[]),
       ]);
       if (mounted) {
         setState(() {

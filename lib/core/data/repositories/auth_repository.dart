@@ -1,4 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide LocalStorage, User;
 import '../datasources/local_storage.dart';
 import '../models/user.dart';
 

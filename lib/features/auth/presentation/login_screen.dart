@@ -317,25 +317,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           );
                           return;
                         }
+                        final messenger = ScaffoldMessenger.of(context);
                         try {
                           await ref.read(authRepositoryProvider).forgotPassword(email);
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Password reset email sent'),
-                                backgroundColor: AppColors.success,
-                              ),
-                            );
-                          }
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text('Password reset email sent'),
+                              backgroundColor: AppColors.success,
+                            ),
+                          );
                         } catch (e) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Could not send reset email: $e'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          }
+                          messenger.showSnackBar(
+                            SnackBar(
+                              content: Text('Could not send reset email: $e'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
                         }
                       },
                       child: Text(
