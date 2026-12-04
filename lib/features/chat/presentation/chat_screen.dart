@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,9 +43,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ),
               ],
             ),
-          )
-              .animate()
-              .fadeIn(duration: 600.ms),
+          ).animate().fadeIn(duration: 600.ms),
 
           // Search bar
           Padding(
@@ -59,7 +57,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.search_rounded, size: 20, color: AppColors.grey400),
+                  const Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: AppColors.grey400,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: TextField(
@@ -69,7 +71,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         filled: false,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                        ),
                         hintStyle: GoogleFonts.inter(
                           fontSize: AppSizes.s14,
                           color: AppColors.grey400,
@@ -81,9 +85,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ],
               ),
             ),
-          )
-              .animate()
-              .fadeIn(delay: 200.ms, duration: 600.ms),
+          ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
 
           const SizedBox(height: 16),
 
@@ -97,12 +99,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 return _ChatRoomTile(
                   chat: chat,
                   onTap: () => _openChat(chat),
-                )
-                    .animate()
-                    .fadeIn(
-                      delay: Duration(milliseconds: 100 * index),
-                      duration: 500.ms,
-                    );
+                ).animate().fadeIn(
+                  delay: Duration(milliseconds: 100 * index),
+                  duration: 500.ms,
+                );
               },
             ),
           ),
@@ -114,9 +114,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _openChat(ChatRoom chat) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => _ChatDetailScreen(chatName: chat.name),
-      ),
+      MaterialPageRoute(builder: (_) => _ChatDetailScreen(chatName: chat.name)),
     );
   }
 }
@@ -249,14 +247,16 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
     final senderName = user?.name ?? 'You';
 
     setState(() {
-      _messages.add(ChatMessage(
-        id: 'M${_messages.length + 1}',
-        senderId: user?.id ?? '',
-        senderName: senderName,
-        content: _messageController.text.trim(),
-        timestamp: DateTime.now(),
-        isMe: true,
-      ));
+      _messages.add(
+        ChatMessage(
+          id: 'M${_messages.length + 1}',
+          senderId: user?.id ?? '',
+          senderName: senderName,
+          content: _messageController.text.trim(),
+          timestamp: DateTime.now(),
+          isMe: true,
+        ),
+      );
     });
 
     _messageController.clear();
@@ -281,6 +281,18 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final composerFillColor =
+        theme.inputDecorationTheme.fillColor ??
+        theme.colorScheme.surfaceContainerHighest;
+    final composerTextColor =
+        theme.textTheme.bodyLarge?.color ?? theme.colorScheme.onSurface;
+    final composerHintStyle =
+        theme.inputDecorationTheme.hintStyle ??
+        theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        );
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.chatName),
@@ -339,24 +351,27 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       decoration: BoxDecoration(
-                        color: AppColors.grey100,
+                        color: composerFillColor,
                         borderRadius: BorderRadius.circular(AppSizes.rFull),
                       ),
                       child: TextField(
                         controller: _messageController,
+                        cursorColor: theme.colorScheme.primary,
                         decoration: InputDecoration(
                           hintText: 'Type a message...',
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
                           filled: false,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                          hintStyle: GoogleFonts.inter(
-                            fontSize: AppSizes.s14,
-                            color: AppColors.grey400,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 12,
                           ),
+                          hintStyle: composerHintStyle,
                         ),
-                        style: GoogleFonts.inter(fontSize: AppSizes.s14),
+                        style: GoogleFonts.inter(
+                          fontSize: AppSizes.s14,
+                          color: composerTextColor,
+                        ),
                         onSubmitted: (_) => _sendMessage(),
                       ),
                     ),
@@ -435,7 +450,9 @@ class _MessageBubble extends StatelessWidget {
               DateFormat('HH:mm').format(message.timestamp),
               style: GoogleFonts.inter(
                 fontSize: 10,
-                color: isMe ? Colors.white.withValues(alpha: 0.7) : AppColors.grey400,
+                color: isMe
+                    ? Colors.white.withValues(alpha: 0.7)
+                    : AppColors.grey400,
               ),
             ),
           ],
