@@ -25,7 +25,8 @@ Access control lives in the database:
   directly.
 - **`my_profile()`** is the only place a user's email, phone and leave balance
   are exposed. `profiles` itself is a directory with no contact columns.
-- **Realtime** streams in-app notifications to the signed-in user.
+- **Realtime** streams in-app notifications and new chat messages to the signed-in
+  user.
 
 ## Setup
 
@@ -156,3 +157,8 @@ before the biometric button appears again.
 - Approval routing: department manager → admin → CEO, never the requester.
 - Approving leave debits the balance and notifies the employee; cancelling
   closes pending approvals.
+- Chat is stored in `chat_rooms`, `chat_room_members` and `chat_messages`.
+  RLS limits each user to their rooms, messages are immutable once sent, and
+  Realtime delivers new messages while a conversation is open. The migration
+  seeds a few demo conversations; direct rooms resolve the other person's name
+  from `profiles`.

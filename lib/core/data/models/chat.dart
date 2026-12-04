@@ -1,3 +1,5 @@
+enum MessageType { text, image, file, audio }
+
 class ChatMessage {
   final String id;
   final String senderId;
@@ -19,43 +21,40 @@ class ChatMessage {
     this.type = MessageType.text,
   });
 
-  static List<ChatMessage> get demo => [
-        ChatMessage(
-          id: 'M001',
-          senderId: '2',
-          senderName: 'Michael Chen',
-          content: 'Hi Sarah, how is the project going?',
-          timestamp: DateTime.now().subtract(const Duration(hours: 3)),
-          isMe: false,
-        ),
-        ChatMessage(
-          id: 'M002',
-          senderId: '1',
-          senderName: 'Sarah Johnson',
-          content: 'Going well! We are on track for the deadline.',
-          timestamp: DateTime.now().subtract(const Duration(hours: 2, minutes: 55)),
-          isMe: true,
-        ),
-        ChatMessage(
-          id: 'M003',
-          senderId: '2',
-          senderName: 'Michael Chen',
-          content: "Great to hear! Let me know if you need any support.",
-          timestamp: DateTime.now().subtract(const Duration(hours: 2, minutes: 50)),
-          isMe: false,
-        ),
-        ChatMessage(
-          id: 'M004',
-          senderId: '1',
-          senderName: 'Sarah Johnson',
-          content: 'Will do, thanks!',
-          timestamp: DateTime.now().subtract(const Duration(hours: 2, minutes: 45)),
-          isMe: true,
-        ),
-      ];
-}
+  /// Maps a `chat_messages` row that embeds `profiles` as a to-one relation.
+  factory ChatMessage.fromJson(
+    Map<String, dynamic> json, {
+    required String currentUserId,
+  }) {
+    final profile = json['profiles'];
+    final profileMap = profile is Map
+        ? Map<String, dynamic>.from(profile)
+        : const <String, dynamic>{};
+    final senderId = json['sender_id'] as String? ?? '';
+    final firstName = profileMap['first_name'] as String? ?? '';
+    final lastName = profileMap['last_name'] as String? ?? '';
+    final senderName = [
+      firstName,
+      lastName,
+    ].where((part) => part.trim().isNotEmpty).join(' ');
 
-enum MessageType { text, image, file, audio }
+    return ChatMessage(
+      id: json['id'] as String,
+      senderId: senderId,
+      senderName: senderName.isEmpty
+          ? (senderId == currentUserId ? 'You' : 'Teammate')
+          : senderName,
+      senderAvatar: profileMap['avatar_url'] as String? ?? '',
+      content: json['content'] as String? ?? '',
+      timestamp: DateTime.parse(json['created_at'] as String).toLocal(),
+      isMe: senderId == currentUserId,
+      type: MessageType.values.firstWhere(
+        (value) => value.name == json['type'],
+        orElse: () => MessageType.text,
+      ),
+    );
+  }
+}
 
 class ChatRoom {
   final String id;
@@ -65,6 +64,7 @@ class ChatRoom {
   final int unreadCount;
   final String avatarUrl;
   final bool isOnline;
+  final String? otherUserId;
 
   const ChatRoom({
     required this.id,
@@ -74,38 +74,24 @@ class ChatRoom {
     this.unreadCount = 0,
     this.avatarUrl = '',
     this.isOnline = false,
+    this.otherUserId,
   });
 
-  static List<ChatRoom> get demo => [
-        ChatRoom(
-          id: 'C001',
-          name: 'Michael Chen',
-          lastMessage: "Great to hear! Let me know if you need any support.",
-          lastMessageTime: DateTime.now().subtract(const Duration(hours: 2)),
-          unreadCount: 2,
-          isOnline: true,
-        ),
-        ChatRoom(
-          id: 'C002',
-          name: 'HR Department',
-          lastMessage: 'Please submit your timesheets by Friday.',
-          lastMessageTime: DateTime.now().subtract(const Duration(hours: 5)),
-          unreadCount: 0,
-        ),
-        ChatRoom(
-          id: 'C003',
-          name: 'Engineering Team',
-          lastMessage: 'Sprint planning at 2 PM today.',
-          lastMessageTime: DateTime.now().subtract(const Duration(hours: 8)),
-          unreadCount: 5,
-          isOnline: true,
-        ),
-        ChatRoom(
-          id: 'C004',
-          name: 'Jessica Williams',
-          lastMessage: 'See you at lunch!',
-          lastMessageTime: DateTime.now().subtract(const Duration(days: 1)),
-          unreadCount: 0,
-        ),
-      ];
+  /// Maps a row from the `my_chat_rooms()` RPC.
+  factory ChatRoom.fromJson(Map<String, dynamic> json) {
+    final lastMessageAt = json['last_message_at'] as String?;
+
+    return ChatRoom(
+      id: json['id'] as String,
+      name: json['name'] as String? ?? 'Conversation',
+      lastMessage: json['last_message'] as String? ?? '',
+      lastMessageTime: lastMessageAt == null
+          ? null
+          : DateTime.parse(lastMessageAt).toLocal(),
+      unreadCount: (json['unread_count'] as num?)?.toInt() ?? 0,
+      avatarUrl: json['avatar_url'] as String? ?? '',
+      isOnline: json['is_online'] as bool? ?? false,
+      otherUserId: json['other_user_id'] as String?,
+    );
+  }
 }

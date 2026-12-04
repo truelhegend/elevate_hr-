@@ -8,6 +8,7 @@ import 'repositories/attendance_repository.dart';
 import 'repositories/performance_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/analytics_repository.dart';
+import 'repositories/chat_repository.dart';
 import '../../services/biometric_service.dart';
 
 final supabaseClientProvider = Provider<SupabaseClient>((ref) {
@@ -53,7 +54,13 @@ final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
   return AnalyticsRepository(client: ref.watch(supabaseClientProvider));
 });
 
-final authStateProvider = StateNotifierProvider<AuthStateNotifier, AuthState>((ref) {
+final chatRepositoryProvider = Provider<ChatService>((ref) {
+  return ChatRepository(client: ref.watch(supabaseClientProvider));
+});
+
+final authStateProvider = StateNotifierProvider<AuthStateNotifier, AuthState>((
+  ref,
+) {
   return AuthStateNotifier(ref.watch(authRepositoryProvider));
 });
 
@@ -68,7 +75,12 @@ class AuthState {
     this.error,
   });
 
-  AuthState copyWith({bool? isLoading, bool? isAuthenticated, String? error, bool clearError = false}) {
+  AuthState copyWith({
+    bool? isLoading,
+    bool? isAuthenticated,
+    String? error,
+    bool clearError = false,
+  }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
