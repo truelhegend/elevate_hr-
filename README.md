@@ -124,6 +124,24 @@ flutter test
 flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
 ```
 
+## Build an Android APK
+
+The build needs Android SDK 36, Java 21 and NDK `28.2.13676358`.
+
+```bash
+set -a
+. ./.env
+set +a
+
+flutter build apk --release \
+  --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+  --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`. The
+current release build is signed with the debug key, which is fine for direct
+installation but not for Play Store distribution.
+
 Biometric login unlocks the Supabase session already persisted on the device.
 After upgrading from the old Express backend, users need one password sign-in
 before the biometric button appears again.
