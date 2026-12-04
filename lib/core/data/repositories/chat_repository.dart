@@ -79,7 +79,7 @@ class ChatRepository implements ChatService {
           'room_id': roomId,
           'sender_id': uid,
           'content': content,
-          'type': MessageType.text.name,
+          'type': 'text',
         })
         .select(_messageColumns)
         .single();

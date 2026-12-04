@@ -3,7 +3,7 @@ class AppStrings {
 
   static const String appName = 'Elevate HR';
   static const String appTagline = 'AI-Powered Workforce Management';
-  static const String version = 'v1.0.3';
+  static const String version = 'v1.0.4';
 
   // Onboarding
   static const String onboarding1Title = 'Manage leave effortlessly';

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -55,9 +55,18 @@ class _EmployeeDashboardState extends ConsumerState<EmployeeDashboard> {
             .getMyScore()
             .then<PerformanceData?>((value) => value)
             .catchError((_) => null),
-        ref.read(attendanceRepositoryProvider).getAttendanceStats().catchError((_) => <String, dynamic>{}),
-        ref.read(leaveRepositoryProvider).getLeaveBalance().catchError((_) => <LeaveBalance>[]),
-        ref.read(notificationRepositoryProvider).getUnreadCount().catchError((_) => 0),
+        ref
+            .read(attendanceRepositoryProvider)
+            .getAttendanceStats()
+            .catchError((_) => <String, dynamic>{}),
+        ref
+            .read(leaveRepositoryProvider)
+            .getLeaveBalance()
+            .catchError((_) => <LeaveBalance>[]),
+        ref
+            .read(notificationRepositoryProvider)
+            .getUnreadCount()
+            .catchError((_) => 0),
       ]);
 
       if (mounted) {
@@ -82,9 +91,7 @@ class _EmployeeDashboardState extends ConsumerState<EmployeeDashboard> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const SafeArea(
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const SafeArea(child: Center(child: CircularProgressIndicator()));
     }
 
     return SafeArea(
@@ -114,31 +121,28 @@ class _EmployeeDashboardState extends ConsumerState<EmployeeDashboard> {
               const SizedBox(height: 16),
 
               Row(
-                children: [
-                  Expanded(
-                    child: _AttendanceCard(data: _attendanceStats),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _LeaveBalanceCard(balances: _leaveBalances),
-                  ),
-                ],
-              )
+                    children: [
+                      Expanded(child: _AttendanceCard(data: _attendanceStats)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _LeaveBalanceCard(balances: _leaveBalances),
+                      ),
+                    ],
+                  )
                   .animate()
                   .fadeIn(delay: 400.ms, duration: 600.ms)
                   .slideX(begin: -0.05, end: 0),
 
               const SizedBox(height: 16),
 
-              _QuickActions()
-                  .animate()
-                  .fadeIn(delay: 600.ms, duration: 600.ms),
+              _QuickActions().animate().fadeIn(delay: 600.ms, duration: 600.ms),
 
               const SizedBox(height: 16),
 
-              _RecentActivities()
-                  .animate()
-                  .fadeIn(delay: 800.ms, duration: 600.ms),
+              _RecentActivities().animate().fadeIn(
+                delay: 800.ms,
+                duration: 600.ms,
+              ),
             ],
           ),
         ),
@@ -208,8 +212,8 @@ class _PerformanceScoreCard extends StatelessWidget {
                   score >= 80
                       ? 'Excellent performance! Keep up the great work.'
                       : score >= 60
-                          ? 'Good performance. Keep improving!'
-                          : 'Room for improvement. Let\'s work on this.',
+                      ? 'Good performance. Keep improving!'
+                      : 'Room for improvement. Let\'s work on this.',
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s13,
                     color: AppColors.grey500,
@@ -266,9 +270,17 @@ class _AttendanceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          _AttendanceRow(label: 'Present', count: present, color: AppColors.present),
+          _AttendanceRow(
+            label: 'Present',
+            count: present,
+            color: AppColors.present,
+          ),
           const SizedBox(height: 8),
-          _AttendanceRow(label: 'Absent', count: absent, color: AppColors.absent),
+          _AttendanceRow(
+            label: 'Absent',
+            count: absent,
+            color: AppColors.absent,
+          ),
           const SizedBox(height: 8),
           _AttendanceRow(label: 'Late', count: late, color: AppColors.late),
         ],
@@ -298,10 +310,7 @@ class _AttendanceRow extends StatelessWidget {
             Container(
               width: 8,
               height: 8,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
             const SizedBox(width: 8),
             Text(
@@ -591,11 +600,11 @@ class _RecentActivitiesState extends ConsumerState<_RecentActivities> {
                   return Column(
                     children: [
                       _ActivityTile(
-                        icon: _getNotificationIcon(notif.type.name),
+                        icon: _getNotificationIcon(notif.type),
                         title: notif.title,
                         subtitle: notif.message,
                         time: '${notif.timestamp}',
-                        color: _getNotificationColor(notif.type.name),
+                        color: _getNotificationColor(notif.type),
                       ),
                       const Divider(height: 24),
                     ],
@@ -608,32 +617,34 @@ class _RecentActivitiesState extends ConsumerState<_RecentActivities> {
     );
   }
 
-  IconData _getNotificationIcon(String type) {
-    switch (type.toUpperCase()) {
-      case 'LEAVE':
+  IconData _getNotificationIcon(NotificationType type) {
+    switch (type) {
+      case NotificationType.leave:
         return Icons.event_available_rounded;
-      case 'PERFORMANCE':
+      case NotificationType.performance:
         return Icons.trending_up_rounded;
-      case 'ATTENDANCE':
+      case NotificationType.attendance:
         return Icons.access_time_rounded;
-      case 'CHAT':
+      case NotificationType.chat:
         return Icons.chat_bubble_rounded;
-      default:
+      case NotificationType.info:
+      case NotificationType.system:
         return Icons.notifications_rounded;
     }
   }
 
-  Color _getNotificationColor(String type) {
-    switch (type.toUpperCase()) {
-      case 'LEAVE':
+  Color _getNotificationColor(NotificationType type) {
+    switch (type) {
+      case NotificationType.leave:
         return AppColors.primary;
-      case 'PERFORMANCE':
+      case NotificationType.performance:
         return AppColors.info;
-      case 'ATTENDANCE':
+      case NotificationType.attendance:
         return AppColors.success;
-      case 'CHAT':
+      case NotificationType.chat:
         return AppColors.accent;
-      default:
+      case NotificationType.info:
+      case NotificationType.system:
         return AppColors.grey500;
     }
   }

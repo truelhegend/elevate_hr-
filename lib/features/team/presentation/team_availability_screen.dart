@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
+import '../../../core/data/models/user.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/utils/helpers.dart';
 import '../../../shared/widgets/custom_card.dart';
@@ -13,12 +14,21 @@ class TeamAvailabilityScreen extends ConsumerStatefulWidget {
   const TeamAvailabilityScreen({super.key});
 
   @override
-  ConsumerState<TeamAvailabilityScreen> createState() => _TeamAvailabilityScreenState();
+  ConsumerState<TeamAvailabilityScreen> createState() =>
+      _TeamAvailabilityScreenState();
 }
 
-class _TeamAvailabilityScreenState extends ConsumerState<TeamAvailabilityScreen> {
+class _TeamAvailabilityScreenState
+    extends ConsumerState<TeamAvailabilityScreen> {
   String _selectedFilter = 'All';
-  final List<String> _filters = ['All', 'Present', 'Late', 'Remote', 'On Leave', 'Absent'];
+  final List<String> _filters = [
+    'All',
+    'Present',
+    'Late',
+    'Remote',
+    'On Leave',
+    'Absent',
+  ];
   List<Map<String, dynamic>> _teamMembers = [];
   bool _isLoading = true;
 
@@ -30,7 +40,9 @@ class _TeamAvailabilityScreenState extends ConsumerState<TeamAvailabilityScreen>
 
   Future<void> _loadData() async {
     try {
-      final members = await ref.read(attendanceRepositoryProvider).getTeamAvailability();
+      final members = await ref
+          .read(attendanceRepositoryProvider)
+          .getTeamAvailability();
       if (mounted) {
         setState(() {
           _teamMembers = members;
@@ -70,6 +82,22 @@ class _TeamAvailabilityScreenState extends ConsumerState<TeamAvailabilityScreen>
       );
     }
 
+    final isEmployee =
+        ref.read(authRepositoryProvider).currentUser?.role == UserRole.employee;
+
+    if (isEmployee) {
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Team Availability'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_rounded),
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        body: const _EmployeeAvailabilityNotice(),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Team Availability'),
@@ -84,15 +112,35 @@ class _TeamAvailabilityScreenState extends ConsumerState<TeamAvailabilityScreen>
             padding: const EdgeInsets.all(AppSizes.p16),
             child: Row(
               children: [
-                _SummaryChip(label: 'Present', count: _countByStatus('PRESENT'), color: AppColors.present),
+                _SummaryChip(
+                  label: 'Present',
+                  count: _countByStatus('PRESENT'),
+                  color: AppColors.present,
+                ),
                 const SizedBox(width: 8),
-                _SummaryChip(label: 'Late', count: _countByStatus('LATE'), color: AppColors.late),
+                _SummaryChip(
+                  label: 'Late',
+                  count: _countByStatus('LATE'),
+                  color: AppColors.late,
+                ),
                 const SizedBox(width: 8),
-                _SummaryChip(label: 'Remote', count: _countByStatus('REMOTE'), color: AppColors.remote),
+                _SummaryChip(
+                  label: 'Remote',
+                  count: _countByStatus('REMOTE'),
+                  color: AppColors.remote,
+                ),
                 const SizedBox(width: 8),
-                _SummaryChip(label: 'On Leave', count: _countByStatus('ON_LEAVE'), color: AppColors.onLeave),
+                _SummaryChip(
+                  label: 'On Leave',
+                  count: _countByStatus('ON_LEAVE'),
+                  color: AppColors.onLeave,
+                ),
                 const SizedBox(width: 8),
-                _SummaryChip(label: 'Absent', count: _countByStatus('ABSENT'), color: AppColors.absent),
+                _SummaryChip(
+                  label: 'Absent',
+                  count: _countByStatus('ABSENT'),
+                  color: AppColors.absent,
+                ),
               ],
             ).animate().fadeIn(duration: 600.ms),
           ),
@@ -129,9 +177,7 @@ class _TeamAvailabilityScreenState extends ConsumerState<TeamAvailabilityScreen>
                 );
               },
             ),
-          )
-              .animate()
-              .fadeIn(delay: 200.ms, duration: 600.ms),
+          ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
 
           const SizedBox(height: 16),
 
@@ -147,23 +193,78 @@ class _TeamAvailabilityScreenState extends ConsumerState<TeamAvailabilityScreen>
                     ),
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSizes.p16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.p16,
+                    ),
                     itemCount: _filteredMembers.length,
                     itemBuilder: (context, index) {
                       final member = _filteredMembers[index];
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: _TeamMemberCard(member: member)
-                            .animate()
-                            .fadeIn(
-                              delay: Duration(milliseconds: 100 * index),
-                              duration: 500.ms,
-                            ),
+                        child: _TeamMemberCard(member: member).animate().fadeIn(
+                          delay: Duration(milliseconds: 100 * index),
+                          duration: 500.ms,
+                        ),
                       );
                     },
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EmployeeAvailabilityNotice extends StatelessWidget {
+  const _EmployeeAvailabilityNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.p24),
+        child: CustomCard(
+          padding: AppSizes.p24,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.groups_2_outlined,
+                  color: AppColors.primary,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Team availability',
+                style: GoogleFonts.inter(
+                  fontSize: AppSizes.s16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.grey900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Your team’s daily attendance is managed by your manager or HR. '
+                'Check with them for the latest availability, or use the '
+                'Dashboard to mark your own attendance and request leave.',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontSize: AppSizes.s13,
+                  height: 1.5,
+                  color: AppColors.grey500,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

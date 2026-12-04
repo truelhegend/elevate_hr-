@@ -48,11 +48,23 @@ class ChatMessage {
       content: json['content'] as String? ?? '',
       timestamp: DateTime.parse(json['created_at'] as String).toLocal(),
       isMe: senderId == currentUserId,
-      type: MessageType.values.firstWhere(
-        (value) => value.name == json['type'],
-        orElse: () => MessageType.text,
-      ),
+      type: _parseType(json['type']),
     );
+  }
+
+  /// Maps a database message type without relying on enum `.name`.
+  static MessageType _parseType(dynamic value) {
+    switch (value?.toString().toUpperCase()) {
+      case 'IMAGE':
+        return MessageType.image;
+      case 'FILE':
+        return MessageType.file;
+      case 'AUDIO':
+        return MessageType.audio;
+      case 'TEXT':
+      default:
+        return MessageType.text;
+    }
   }
 }
 

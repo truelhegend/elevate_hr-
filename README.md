@@ -15,6 +15,10 @@ scripts/
   import-to-supabase.mjs   seeds a Supabase project from seed/db.json
   verify-supabase.mjs      live auth / RLS / business-logic checks
   verify-chat.mjs          live chat / RLS / Realtime checks
+  audit-accounts.mjs       per-account live matrix for every seeded account
+  phone-audit.py           drives the installed APK through every account
+  summarize-phone-audit.py renders /tmp/opencode/phone-audit/report.json
+  seed-extra-chat.mjs      idempotently fills missing chat conversations
 ```
 
 Access control lives in the database:
@@ -113,6 +117,16 @@ also removes the test messages it creates.
 cd scripts
 npm run verify:chat
 ```
+
+`scripts/audit-accounts.mjs` signs in as every seeded account and asserts the
+read/write RPCs, RLS boundaries, attendance, leave, performance, notifications
+and chat surfaces. `scripts/phone-audit.py` drives the installed APK through
+the real UI (login → all five tabs → logout) and writes screenshots plus
+accessibility text to `/tmp/opencode/phone-audit/`; render the result with
+`python3 scripts/summarize-phone-audit.py`.
+
+`scripts/seed-extra-chat.mjs` is idempotent and fills any missing direct or
+company conversations so every demo account has a populated Chat tab.
 
 ## Demo accounts
 
