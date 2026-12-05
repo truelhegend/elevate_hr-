@@ -7,6 +7,13 @@ import '../models/chat.dart';
 abstract class ChatService {
   Future<List<ChatRoom>> getRooms();
 
+  /// People the current user can start a conversation with.
+  Future<List<ChatColleague>> getColleagues();
+
+  /// Creates a direct room when one member is selected, otherwise a named
+  /// group. Returns the room id (an existing direct room is reused).
+  Future<String> createRoom({required List<String> memberIds, String? name});
+
   Future<List<ChatMessage>> getMessages(String roomId);
 
   Future<ChatMessage> sendMessage({
@@ -51,6 +58,39 @@ class ChatRepository implements ChatService {
     return rows
         .map((row) => ChatRoom.fromJson(Map<String, dynamic>.from(row as Map)))
         .toList(growable: false);
+  }
+
+  @override
+  Future<List<ChatColleague>> getColleagues() async {
+    final response = await client.rpc('chat_colleagues');
+    final rows = response is List ? response : const [];
+
+    return rows
+        .map(
+          (row) =>
+              ChatColleague.fromJson(Map<String, dynamic>.from(row as Map)),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<String> createRoom({
+    required List<String> memberIds,
+    String? name,
+  }) async {
+    final trimmedName = name?.trim();
+    final response = await client.rpc(
+      'create_chat_room',
+      params: {
+        'p_member_ids': memberIds,
+        'p_name': (trimmedName == null || trimmedName.isEmpty)
+            ? null
+            : trimmedName,
+      },
+    );
+
+    if (response is String && response.isNotEmpty) return response;
+    throw Exception('Could not create conversation');
   }
 
   @override

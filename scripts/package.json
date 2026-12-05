@@ -6,7 +6,8 @@
   "scripts": {
     "import": "node import-to-supabase.mjs",
     "verify": "node verify-supabase.mjs",
-    "verify:chat": "node verify-chat.mjs"
+    "verify:chat": "node verify-chat.mjs",
+    "verify:chat-compose": "node verify-chat-compose.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.1",

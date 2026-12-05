@@ -69,8 +69,8 @@ create policy chat_rooms_select on public.chat_rooms
   for select to authenticated
   using (public.is_chat_member(id));
 
--- Rooms are created by migrations/seed data today. A future "new chat" action
--- can add an insert policy once member selection is designed.
+-- Rooms are created by seed data today, or by `create_chat_room()` in
+-- 20261205090000_chat_compose.sql. Clients never insert into this table.
 
 -- chat_room_members ----------------------------------------------------------
 drop policy if exists chat_room_members_select on public.chat_room_members;

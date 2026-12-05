@@ -35,6 +35,8 @@ void main() {
     expect(tr('Dashboard'), 'Panel');
     expect(tr('Settings'), 'Ajustes');
     expect(tr('Good Morning'), isNot('Good Morning'));
+    expect(tr('Create chat'), isNot('Create chat'));
+    expect(tr('No colleagues found'), isNot('No colleagues found'));
   });
 
   test('substitutes placeholders after translation', () {
@@ -48,6 +50,10 @@ void main() {
     expect(
       tr('{count} employees', {'count': '12'}),
       '12 empleados',
+    );
+    expect(
+      tr('{count} selected', {'count': '2'}),
+      contains('2'),
     );
   });
 

@@ -38,7 +38,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   Future<void> _refresh() async {
     final rooms = _loadRooms();
-    setState(() => _rooms = rooms);
+    setState(() {
+      _rooms = rooms;
+    });
     try {
       await rooms;
     } catch (_) {
@@ -52,6 +54,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       MaterialPageRoute(builder: (_) => _ChatDetailScreen(chat: chat)),
     );
     if (mounted) await _refresh();
+  }
+
+  Future<void> _startNewChat() async {
+    final roomId = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const _NewChatSheet(),
+    );
+    if (!mounted || roomId == null) return;
+
+    try {
+      final rooms = await _loadRooms();
+      if (!mounted) return;
+      setState(() {
+        _rooms = Future.value(rooms);
+      });
+
+      ChatRoom? created;
+      for (final room in rooms) {
+        if (room.id == roomId) {
+          created = room;
+          break;
+        }
+      }
+      if (created != null) await _openChat(created);
+    } catch (_) {
+      // The room exists; a refresh failure should not hide the list.
+      if (mounted) await _refresh();
+    }
   }
 
   @override
@@ -81,9 +113,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppStrings.comingSoon)),
-                  ),
+                  onPressed: _startNewChat,
+                  tooltip: AppStrings.newChat,
                   icon: const Icon(Icons.edit_square, size: 22),
                 ),
               ],
@@ -200,6 +231,404 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Bottom sheet that lets the user pick one person (direct chat) or several
+/// people (named group chat). Room creation is done by `create_chat_room()`;
+/// the sheet only returns the new room id.
+class _NewChatSheet extends ConsumerStatefulWidget {
+  const _NewChatSheet();
+
+  @override
+  ConsumerState<_NewChatSheet> createState() => _NewChatSheetState();
+}
+
+class _NewChatSheetState extends ConsumerState<_NewChatSheet> {
+  final _searchController = TextEditingController();
+  final _nameController = TextEditingController();
+  final Set<String> _selected = <String>{};
+
+  late Future<List<ChatColleague>> _colleagues;
+  String _query = '';
+  bool _creating = false;
+  String? _error;
+
+  bool get _isGroup => _selected.length > 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _colleagues = ref.read(chatRepositoryProvider).getColleagues();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _toggle(String id) {
+    setState(() {
+      if (!_selected.add(id)) _selected.remove(id);
+      if (!_isGroup) _nameController.clear();
+      _error = null;
+    });
+  }
+
+  Future<void> _create() async {
+    if (_selected.isEmpty) {
+      setState(() => _error = AppStrings.selectAtLeastOnePerson);
+      return;
+    }
+
+    final name = _nameController.text.trim();
+    if (_isGroup && name.isEmpty) {
+      setState(() => _error = AppStrings.enterGroupName);
+      return;
+    }
+
+    setState(() {
+      _creating = true;
+      _error = null;
+    });
+
+    try {
+      final roomId = await ref
+          .read(chatRepositoryProvider)
+          .createRoom(
+            memberIds: _selected.toList(growable: false),
+            name: _isGroup ? name : null,
+          );
+      if (!mounted) return;
+      Navigator.of(context).pop(roomId);
+    } catch (error) {
+      if (!mounted) return;
+      final message = _errorMessage(error);
+      final friendly = message.toLowerCase().contains('group name')
+          ? AppStrings.enterGroupName
+          : message.toLowerCase().contains('at least one')
+          ? AppStrings.selectAtLeastOnePerson
+          : '${AppStrings.couldNotCreateChat}: $message';
+      setState(() {
+        _creating = false;
+        _error = friendly;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final available = MediaQuery.sizeOf(context).height - keyboard;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 180),
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: SizedBox(
+        height: available * 0.9,
+        child: Material(
+          color: theme.scaffoldBackgroundColor,
+          clipBehavior: Clip.antiAlias,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppSizes.r24),
+            ),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.p20,
+                  AppSizes.p16,
+                  AppSizes.p12,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.newChat,
+                            style: GoogleFonts.inter(
+                              fontSize: AppSizes.s20,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (_selected.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              AppStrings.selectedCount(_selected.length),
+                              style: GoogleFonts.inter(
+                                fontSize: AppSizes.s12,
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.p20,
+                  AppSizes.p4,
+                  AppSizes.p20,
+                  0,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    AppStrings.choosePeople,
+                    style: GoogleFonts.inter(
+                      fontSize: AppSizes.s13,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppSizes.p16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color:
+                        theme.inputDecorationTheme.fillColor ??
+                        theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(AppSizes.r12),
+                    border: Border.all(color: theme.colorScheme.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: (value) => setState(
+                            () => _query = value.trim().toLowerCase(),
+                          ),
+                          decoration: InputDecoration(
+                            hintText: AppStrings.searchPeople,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
+                            hintStyle: GoogleFonts.inter(
+                              fontSize: AppSizes.s14,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          style: GoogleFonts.inter(
+                            fontSize: AppSizes.s14,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: FutureBuilder<List<ChatColleague>>(
+                  future: _colleagues,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    if (snapshot.hasError) {
+                      return _ChatErrorState(
+                        message: _errorMessage(snapshot.error),
+                        onRetry: () async {
+                          setState(() {
+                            _colleagues = ref
+                                .read(chatRepositoryProvider)
+                                .getColleagues();
+                          });
+                        },
+                      );
+                    }
+
+                    final people = (snapshot.data ?? const <ChatColleague>[])
+                        .where((person) {
+                          if (_query.isEmpty) return true;
+                          return person.name.toLowerCase().contains(_query) ||
+                              person.department.toLowerCase().contains(
+                                _query,
+                              ) ||
+                              person.position.toLowerCase().contains(_query);
+                        })
+                        .toList(growable: false);
+
+                    if (people.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSizes.p24),
+                          child: Text(
+                            AppStrings.noColleaguesFound,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              fontSize: AppSizes.s14,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSizes.p12,
+                      ),
+                      itemCount: people.length,
+                      itemBuilder: (context, index) {
+                        final person = people[index];
+                        final selected = _selected.contains(person.id);
+                        return ListTile(
+                          onTap: _creating ? null : () => _toggle(person.id),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppSizes.r12),
+                          ),
+                          selected: selected,
+                          selectedTileColor: AppColors.primarySurface,
+                          leading: CircleAvatar(
+                            radius: 20,
+                            backgroundColor: AppColors.primarySurface,
+                            backgroundImage: person.avatarUrl.isEmpty
+                                ? null
+                                : NetworkImage(person.avatarUrl),
+                            child: person.avatarUrl.isEmpty
+                                ? Text(
+                                    person.initials,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                    ),
+                                  )
+                                : null,
+                          ),
+                          title: Text(
+                            person.name,
+                            style: GoogleFonts.inter(
+                              fontSize: AppSizes.s14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: person.subtitle.isEmpty
+                              ? null
+                              : Text(
+                                  person.subtitle,
+                                  style: GoogleFonts.inter(
+                                    fontSize: AppSizes.s12,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                          trailing: Checkbox(
+                            value: selected,
+                            onChanged: _creating
+                                ? null
+                                : (_) => _toggle(person.id),
+                            activeColor: AppColors.primary,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+              if (_isGroup)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.p16,
+                    AppSizes.p8,
+                    AppSizes.p16,
+                    0,
+                  ),
+                  child: TextField(
+                    controller: _nameController,
+                    enabled: !_creating,
+                    textCapitalization: TextCapitalization.sentences,
+                    onChanged: (_) {
+                      if (_error != null) setState(() => _error = null);
+                    },
+                    decoration: InputDecoration(
+                      labelText: AppStrings.groupName,
+                      hintText: AppStrings.groupNameHint,
+                      prefixIcon: const Icon(Icons.groups_rounded),
+                    ),
+                  ),
+                ),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSizes.p20,
+                    AppSizes.p8,
+                    AppSizes.p20,
+                    0,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      _error!,
+                      style: GoogleFonts.inter(
+                        fontSize: AppSizes.s12,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(AppSizes.p16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: _creating ? null : _create,
+                    child: _creating
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(AppStrings.createChat),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

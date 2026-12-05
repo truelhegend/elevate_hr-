@@ -68,6 +68,65 @@ class ChatMessage {
   }
 }
 
+/// A selectable person in the new-chat picker.
+class ChatColleague {
+  final String id;
+  final String firstName;
+  final String lastName;
+  final String avatarUrl;
+  final String department;
+  final String position;
+  final String role;
+
+  const ChatColleague({
+    required this.id,
+    required this.firstName,
+    required this.lastName,
+    this.avatarUrl = '',
+    this.department = '',
+    this.position = '',
+    this.role = '',
+  });
+
+  String get name {
+    final parts = [
+      firstName,
+      lastName,
+    ].where((part) => part.trim().isNotEmpty).join(' ');
+    return parts.isEmpty ? 'Teammate' : parts;
+  }
+
+  String get subtitle {
+    final parts = [
+      position,
+      department,
+    ].where((part) => part.trim().isNotEmpty).join(' · ');
+    return parts;
+  }
+
+  String get initials {
+    final first = firstName.trim();
+    final last = lastName.trim();
+    if (first.isEmpty && last.isEmpty) return '?';
+    final a = first.isEmpty ? '' : first.substring(0, 1);
+    final b = last.isEmpty ? '' : last.substring(0, 1);
+    return '$a$b'.toUpperCase();
+  }
+
+  factory ChatColleague.fromJson(Map<String, dynamic> json) {
+    return ChatColleague(
+      id: json['id'] as String,
+      firstName: json['first_name'] as String? ?? '',
+      lastName: json['last_name'] as String? ?? '',
+      avatarUrl: json['avatar_url'] as String? ?? '',
+      department: json['department'] as String? ?? '',
+      position:
+          json['job_title'] as String? ?? json['position'] as String? ?? '',
+      role: json['role']?.toString() ?? '',
+    );
+  }
+}
+
 class ChatRoom {
   final String id;
   final String name;

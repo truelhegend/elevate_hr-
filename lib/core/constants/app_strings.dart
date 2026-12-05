@@ -10,7 +10,7 @@ class AppStrings {
 
   static String get appName => tr('Elevate HR');
   static String get appTagline => tr('AI-Powered Workforce Management');
-  static String get version => 'v1.0.5';
+  static String get version => 'v1.0.6';
 
   // Onboarding
   static String get onboarding1Title => tr('Manage leave effortlessly');
@@ -207,6 +207,22 @@ class AppStrings {
   static String get unknownError => tr('Unknown error');
   static String get couldNotLoadMessages => tr('Could not load messages');
   static String get messageNotSent => tr('Message not sent');
+
+  // Chat compose
+  static String get newChat => tr('New chat');
+  static String get choosePeople =>
+      tr('Choose people to start a conversation.');
+  static String get searchPeople => tr('Search people...');
+  static String get groupName => tr('Group name');
+  static String get groupNameHint => tr('e.g. Project Alpha');
+  static String get enterGroupName => tr('Enter a group name');
+  static String get selectAtLeastOnePerson => tr('Select at least one person');
+  static String get createChat => tr('Create chat');
+  static String get creatingChat => tr('Creating chat...');
+  static String get noColleaguesFound => tr('No colleagues found');
+  static String get couldNotCreateChat => tr('Could not create conversation');
+  static String selectedCount(int count) =>
+      tr('{count} selected').replaceAll('{count}', '$count');
 
   // Profile / settings
   static String get settings => tr('Settings');

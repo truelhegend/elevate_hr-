@@ -15,6 +15,7 @@ scripts/
   import-to-supabase.mjs   seeds a Supabase project from seed/db.json
   verify-supabase.mjs      live auth / RLS / business-logic checks
   verify-chat.mjs          live chat / RLS / Realtime checks
+  verify-chat-compose.mjs  live new-chat / group-creation checks
   audit-accounts.mjs       per-account live matrix for every seeded account
   phone-audit.py           drives the installed APK through every account
   summarize-phone-audit.py renders /tmp/opencode/phone-audit/report.json
@@ -118,6 +119,15 @@ cd scripts
 npm run verify:chat
 ```
 
+`scripts/verify-chat-compose.mjs` covers the new-chat flow: colleague lookup,
+direct-room reuse, named group creation, membership visibility, validation
+errors and RLS isolation. It removes the test rooms it creates.
+
+```bash
+cd scripts
+npm run verify:chat-compose
+```
+
 `scripts/audit-accounts.mjs` signs in as every seeded account and asserts the
 read/write RPCs, RLS boundaries, attendance, leave, performance, notifications
 and chat surfaces. `scripts/phone-audit.py` drives the installed APK through
@@ -185,4 +195,6 @@ before the biometric button appears again.
   RLS limits each user to their rooms, messages are immutable once sent, and
   Realtime delivers new messages while a conversation is open. The migration
   seeds a few demo conversations; direct rooms resolve the other person's name
-  from `profiles`.
+  from `profiles`. New conversations are created through the
+  `create_chat_room()` RPC (one person for a direct chat, several for a named
+  group); clients still have no direct insert access to the chat tables.

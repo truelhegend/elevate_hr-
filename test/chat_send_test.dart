@@ -13,6 +13,8 @@ class _FakeChatService implements ChatService {
   final messages = <String, List<ChatMessage>>{};
   String? sentTo;
   String? sentContent;
+  List<String>? createdMembers;
+  String? createdName;
 
   _FakeChatService() {
     rooms.add(
@@ -37,6 +39,48 @@ class _FakeChatService implements ChatService {
 
   @override
   Future<List<ChatRoom>> getRooms() async => List.of(rooms);
+
+  @override
+  Future<List<ChatColleague>> getColleagues() async => const [
+    ChatColleague(
+      id: 'u2',
+      firstName: 'Michael',
+      lastName: 'Brown',
+      department: 'Executive',
+      position: 'CEO',
+    ),
+    ChatColleague(
+      id: 'u3',
+      firstName: 'Sarah',
+      lastName: 'Johnson',
+      department: 'Human Resources',
+      position: 'HR Manager',
+    ),
+  ];
+
+  @override
+  Future<String> createRoom({
+    required List<String> memberIds,
+    String? name,
+  }) async {
+    createdMembers = List.of(memberIds);
+    createdName = name;
+
+    final id = 'r${rooms.length + 1}';
+    final directName = memberIds.length == 1
+        ? (memberIds.first == 'u2' ? 'Michael Brown' : 'Sarah Johnson')
+        : name!;
+    rooms.add(
+      ChatRoom(
+        id: id,
+        name: directName,
+        lastMessage: '',
+        lastMessageTime: DateTime.now(),
+      ),
+    );
+    messages[id] = [];
+    return id;
+  }
 
   @override
   Future<List<ChatMessage>> getMessages(String roomId) async {
@@ -79,6 +123,85 @@ class _FakeChatService implements ChatService {
 }
 
 void main() {
+  test('ChatColleague parses the server job_title column', () {
+    final person = ChatColleague.fromJson({
+      'id': 'u2',
+      'first_name': 'Sarah',
+      'last_name': 'Johnson',
+      'avatar_url': '',
+      'department': 'Human Resources',
+      'job_title': 'HR Manager',
+      'role': 'ADMIN',
+    });
+
+    expect(person.name, 'Sarah Johnson');
+    expect(person.position, 'HR Manager');
+    expect(person.subtitle, 'HR Manager · Human Resources');
+  });
+
+  Future<void> pumpChat(WidgetTester tester, _FakeChatService fake) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [chatRepositoryProvider.overrideWithValue(fake)],
+        child: const MaterialApp(home: Scaffold(body: ChatScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('compose creates a direct chat with one person', (tester) async {
+    final fake = _FakeChatService();
+    await pumpChat(tester, fake);
+
+    await tester.tap(find.byIcon(Icons.edit_square));
+    await tester.pumpAndSettle();
+    expect(find.text('New chat'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ListTile, 'Michael Brown'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+
+    await tester.tap(find.text('Create chat'));
+    await tester.pumpAndSettle();
+
+    expect(fake.createdMembers, ['u2']);
+    expect(fake.createdName, isNull);
+    // The new conversation opens straight away.
+    expect(find.text('No messages yet'), findsNothing);
+    expect(find.textContaining('Say hello to'), findsOneWidget);
+  });
+
+  testWidgets('compose requires a name for a group and creates it', (
+    tester,
+  ) async {
+    final fake = _FakeChatService();
+    await pumpChat(tester, fake);
+
+    await tester.tap(find.byIcon(Icons.edit_square));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ListTile, 'Michael Brown'));
+    await tester.tap(find.widgetWithText(ListTile, 'Sarah Johnson'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+
+    await tester.tap(find.text('Create chat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a group name'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, 'Project Alpha');
+    await tester.tap(find.text('Create chat'));
+    await tester.pumpAndSettle();
+
+    expect(fake.createdMembers, containsAll(['u2', 'u3']));
+    expect(fake.createdName, 'Project Alpha');
+  });
+
   testWidgets('a sent chat message is stored and stays visible', (
     tester,
   ) async {
