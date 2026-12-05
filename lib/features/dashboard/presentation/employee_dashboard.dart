@@ -88,6 +88,85 @@ class _EmployeeDashboardState extends ConsumerState<EmployeeDashboard> {
     }
   }
 
+  Future<void> _markAttendance() async {
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.p20,
+                AppSizes.p8,
+                AppSizes.p20,
+                AppSizes.p12,
+              ),
+              child: Text(
+                AppStrings.attendanceActionHint,
+                style: GoogleFonts.inter(
+                  fontSize: AppSizes.s14,
+                  color: AppColors.grey600,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.login_rounded, color: AppColors.info),
+              title: Text(AppStrings.clockIn),
+              onTap: () => Navigator.pop(context, 'in'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.logout_rounded, color: AppColors.warning),
+              title: Text(AppStrings.clockOut),
+              onTap: () => Navigator.pop(context, 'out'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.home_work_outlined, color: AppColors.remote),
+              title: Text(AppStrings.markRemote),
+              onTap: () => Navigator.pop(context, 'remote'),
+            ),
+            const SizedBox(height: AppSizes.p12),
+          ],
+        ),
+      ),
+    );
+
+    if (action == null || !mounted) return;
+
+    try {
+      final repository = ref.read(attendanceRepositoryProvider);
+      switch (action) {
+        case 'in':
+          await repository.clockIn();
+          break;
+        case 'out':
+          await repository.clockOut();
+          break;
+        case 'remote':
+          await repository.markRemote();
+          break;
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.attendanceMarked),
+          backgroundColor: AppColors.success,
+        ),
+      );
+      setState(() => _isLoading = true);
+      await _loadData();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${AppStrings.errorOccurred}: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -135,7 +214,10 @@ class _EmployeeDashboardState extends ConsumerState<EmployeeDashboard> {
 
               const SizedBox(height: 16),
 
-              _QuickActions().animate().fadeIn(delay: 600.ms, duration: 600.ms),
+              _QuickActions(
+                onMarkAttendance: _markAttendance,
+                onReports: () => context.go('/performance'),
+              ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
 
               const SizedBox(height: 16),
 
@@ -178,7 +260,7 @@ class _PerformanceScoreCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Score',
+                  AppStrings.score,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s10,
                     color: AppColors.grey500,
@@ -210,10 +292,10 @@ class _PerformanceScoreCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   score >= 80
-                      ? 'Excellent performance! Keep up the great work.'
+                      ? AppStrings.excellentPerformance
                       : score >= 60
-                      ? 'Good performance. Keep improving!'
-                      : 'Room for improvement. Let\'s work on this.',
+                      ? AppStrings.goodPerformance
+                      : AppStrings.roomForImprovement,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s13,
                     color: AppColors.grey500,
@@ -271,18 +353,18 @@ class _AttendanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _AttendanceRow(
-            label: 'Present',
+            label: AppStrings.present,
             count: present,
             color: AppColors.present,
           ),
           const SizedBox(height: 8),
           _AttendanceRow(
-            label: 'Absent',
+            label: AppStrings.absent,
             count: absent,
             color: AppColors.absent,
           ),
           const SizedBox(height: 8),
-          _AttendanceRow(label: 'Late', count: late, color: AppColors.late),
+          _AttendanceRow(label: AppStrings.late, count: late, color: AppColors.late),
         ],
       ),
     );
@@ -323,7 +405,7 @@ class _AttendanceRow extends StatelessWidget {
           ],
         ),
         Text(
-          '$count days',
+          '$count ${AppStrings.days}',
           style: GoogleFonts.inter(
             fontSize: AppSizes.s13,
             fontWeight: FontWeight.w600,
@@ -397,7 +479,7 @@ class _LeaveBalanceCard extends StatelessWidget {
           }),
           if (balances.isEmpty)
             Text(
-              'No leave balances found',
+              AppStrings.noLeaveBalances,
               style: GoogleFonts.inter(
                 fontSize: AppSizes.s13,
                 color: AppColors.grey400,
@@ -410,6 +492,14 @@ class _LeaveBalanceCard extends StatelessWidget {
 }
 
 class _QuickActions extends StatelessWidget {
+  final VoidCallback onMarkAttendance;
+  final VoidCallback onReports;
+
+  const _QuickActions({
+    required this.onMarkAttendance,
+    required this.onReports,
+  });
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -435,13 +525,13 @@ class _QuickActions extends StatelessWidget {
             _QuickActionButton(
               icon: Icons.how_to_reg_rounded,
               label: AppStrings.markAttendance,
-              onTap: () {},
+              onTap: onMarkAttendance,
               color: AppColors.info,
             ),
             _QuickActionButton(
               icon: Icons.bar_chart_rounded,
               label: AppStrings.reports,
-              onTap: () {},
+              onTap: onReports,
               color: AppColors.warning,
             ),
             _QuickActionButton(
@@ -570,7 +660,7 @@ class _RecentActivitiesState extends ConsumerState<_RecentActivities> {
           CustomCard(
             padding: AppSizes.p16,
             child: Text(
-              'No recent activities',
+              AppStrings.noRecentActivities,
               style: GoogleFonts.inter(
                 fontSize: AppSizes.s14,
                 color: AppColors.grey400,
@@ -587,8 +677,8 @@ class _RecentActivitiesState extends ConsumerState<_RecentActivities> {
                     children: [
                       _ActivityTile(
                         icon: Icons.check_circle_rounded,
-                        title: 'Attendance marked',
-                        subtitle: 'Status: ${record.status}',
+                        title: AppStrings.attendanceMarked,
+                        subtitle: '${AppStrings.status}: ${record.status}',
                         time: '${record.date}',
                         color: AppColors.success,
                       ),

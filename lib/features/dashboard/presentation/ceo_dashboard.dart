@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/data/providers.dart';
 import '../../../shared/widgets/custom_card.dart';
 import '../../../shared/components/greeting_header.dart';
@@ -84,7 +85,7 @@ class _CeoDashboardState extends ConsumerState<CeoDashboard> {
             children: [
               GreetingHeader(
                 userName: _userName,
-                subtitle: 'Chief Executive Officer',
+                subtitle: AppStrings.chiefExecutiveOfficer,
                 notificationCount: _notificationCount,
                 onNotificationTap: () => context.push('/notifications'),
               ).animate().fadeIn(duration: 600.ms),
@@ -127,7 +128,7 @@ class _CompanyKPIs extends StatelessWidget {
       children: [
         Expanded(
           child: _KPICard(
-            title: 'Total Employees',
+            title: AppStrings.totalEmployees,
             value: '$totalEmployees',
             icon: Icons.groups_rounded,
             color: AppColors.primary,
@@ -136,7 +137,7 @@ class _CompanyKPIs extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: _KPICard(
-            title: 'Attendance Rate',
+            title: AppStrings.attendanceRate,
             value: '$attendanceRate%',
             icon: Icons.access_time_rounded,
             color: AppColors.success,
@@ -220,7 +221,7 @@ class _DepartmentRankings extends StatelessWidget {
           const SizedBox(height: 16),
           if (departmentRankings.isEmpty)
             Text(
-              'No department data available',
+              AppStrings.noDepartmentData,
               style: GoogleFonts.inter(
                 fontSize: AppSizes.s14,
                 color: AppColors.grey400,
@@ -230,7 +231,7 @@ class _DepartmentRankings extends StatelessWidget {
             ...departmentRankings.asMap().entries.map((entry) {
               final dept = entry.value;
               final rank = entry.key + 1;
-              final name = dept['name'] ?? dept['department'] ?? 'Unknown';
+              final name = dept['name'] ?? dept['department'] ?? AppStrings.unknown;
               final avgScore = (dept['averageScore'] as num?)?.toDouble() ?? 0;
               final employeeCount = dept['employeeCount'] ?? 0;
 
@@ -273,7 +274,7 @@ class _DepartmentRankings extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '$employeeCount employees',
+                            '$employeeCount ${AppStrings.employees}',
                             style: GoogleFonts.inter(
                               fontSize: AppSizes.s12,
                               color: AppColors.grey400,
@@ -333,23 +334,30 @@ class _PredictiveInsights extends StatelessWidget {
           if (topDepartments.isNotEmpty)
             _InsightCard(
               icon: Icons.star_rounded,
-              title: 'Top Performing Department',
-              description: '${topDepartments.first['name']} leads with an average score of ${((topDepartments.first['averageScore'] as num?)?.toDouble() ?? 0).toInt()}%.',
+              title: AppStrings.topPerformingDepartment,
+              description: tr('{department} leads with an average score of {score}%.', {
+                'department': '${topDepartments.first['name']}',
+                'score': '${((topDepartments.first['averageScore'] as num?)?.toDouble() ?? 0).toInt()}',
+              }),
               color: AppColors.success,
             ),
           const SizedBox(height: 12),
           if (pendingActions > 0)
             _InsightCard(
               icon: Icons.warning_amber_rounded,
-              title: 'Pending Actions',
-              description: 'There are $pendingActions pending approvals requiring attention.',
+              title: AppStrings.pendingActions,
+              description: tr('There are {count} pending approvals requiring attention.', {
+                'count': '$pendingActions',
+              }),
               color: AppColors.warning,
             ),
           const SizedBox(height: 12),
           _InsightCard(
             icon: Icons.trending_up_rounded,
-            title: 'Absenteeism Rate',
-            description: 'Current 30-day absenteeism rate is ${absenteeismRate.toStringAsFixed(1)}%.',
+            title: AppStrings.absenteeismRate,
+            description: tr('Current 30-day absenteeism rate is {rate}%.', {
+              'rate': absenteeismRate.toStringAsFixed(1),
+            }),
             color: absenteeismRate > 10 ? AppColors.error : AppColors.info,
           ),
         ],

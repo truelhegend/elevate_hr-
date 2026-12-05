@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/constants/app_strings.dart';
+
 class DashboardShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -18,31 +20,31 @@ class DashboardShell extends StatelessWidget {
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        items: const [
+        items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard_rounded),
-            label: 'Dashboard',
+            icon: const Icon(Icons.dashboard_outlined),
+            activeIcon: const Icon(Icons.dashboard_rounded),
+            label: AppStrings.dashboard,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.insights_outlined),
-            activeIcon: Icon(Icons.insights_rounded),
-            label: 'Performance',
+            icon: const Icon(Icons.insights_outlined),
+            activeIcon: const Icon(Icons.insights_rounded),
+            label: AppStrings.performance,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.people_outline_rounded),
-            activeIcon: Icon(Icons.people_rounded),
-            label: 'Team',
+            icon: const Icon(Icons.people_outline_rounded),
+            activeIcon: const Icon(Icons.people_rounded),
+            label: AppStrings.team,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_outline_rounded),
-            activeIcon: Icon(Icons.chat_bubble_rounded),
-            label: 'Chat',
+            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            activeIcon: const Icon(Icons.chat_bubble_rounded),
+            label: AppStrings.chat,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline_rounded),
-            activeIcon: Icon(Icons.person_rounded),
-            label: 'Profile',
+            icon: const Icon(Icons.person_outline_rounded),
+            activeIcon: const Icon(Icons.person_rounded),
+            label: AppStrings.profile,
           ),
         ],
       ),

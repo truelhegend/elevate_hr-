@@ -1,3 +1,5 @@
+import '../../l10n/app_localizations.dart';
+
 class PerformanceData {
   final String userId;
   final String userName;
@@ -28,11 +30,11 @@ class PerformanceData {
   }
 
   String get gradeLabel {
-    if (overallScore >= 90) return 'Excellent';
-    if (overallScore >= 80) return 'Good';
-    if (overallScore >= 70) return 'Average';
-    if (overallScore >= 60) return 'Below Average';
-    return 'Needs Improvement';
+    if (overallScore >= 90) return tr('Excellent');
+    if (overallScore >= 80) return tr('Good');
+    if (overallScore >= 70) return tr('Average');
+    if (overallScore >= 60) return tr('Below Average');
+    return tr('Needs Improvement');
   }
 
   factory PerformanceData.fromJson(Map<String, dynamic> json) {

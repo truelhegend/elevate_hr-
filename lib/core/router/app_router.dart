@@ -14,8 +14,36 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/leave/presentation/leave_request_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/team/presentation/team_availability_screen.dart';
+import '../../features/settings/presentation/about_screen.dart';
+import '../../features/settings/presentation/edit_profile_screen.dart';
+import '../../features/settings/presentation/help_support_screen.dart';
+import '../../features/settings/presentation/language_screen.dart';
+import '../../features/settings/presentation/notification_settings_screen.dart';
+import '../../features/settings/presentation/privacy_security_screen.dart';
 import '../data/providers.dart';
 import '../data/models/user.dart';
+import '../l10n/app_localizations.dart';
+
+/// Rebuilds its branch child when the app language changes.
+///
+/// Stateful shell branches are kept alive inside an [IndexedStack], and the
+/// branch roots are `const` widgets. Without an explicit dependency on the
+/// localizations, those offstage branches are skipped during a locale change
+/// and keep showing the previous language until they are rebuilt for some
+/// other reason. Reading the localizations here marks this wrapper dirty so a
+/// fresh child instance is built while the screen state is preserved.
+class _LocaleAwareBranch extends StatelessWidget {
+  const _LocaleAwareBranch({required this.builder});
+
+  final Widget Function() builder;
+
+  @override
+  Widget build(BuildContext context) {
+    // Registers the dependency; do not remove even though the value is unused.
+    Localizations.of<AppLocalizations>(context, AppLocalizations);
+    return builder();
+  }
+}
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -69,7 +97,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/dashboard',
-                builder: (context, state) => const _RoleDashboard(),
+                builder: (context, state) =>
+                    _LocaleAwareBranch(builder: () => _RoleDashboard()),
               ),
             ],
           ),
@@ -77,7 +106,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/performance',
-                builder: (context, state) => const PerformanceScreen(),
+                builder: (context, state) =>
+                    _LocaleAwareBranch(builder: () => PerformanceScreen()),
               ),
             ],
           ),
@@ -85,7 +115,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/team',
-                builder: (context, state) => const TeamAvailabilityScreen(),
+                builder: (context, state) =>
+                    _LocaleAwareBranch(builder: () => TeamAvailabilityScreen()),
               ),
             ],
           ),
@@ -93,7 +124,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/chat',
-                builder: (context, state) => const ChatScreen(),
+                builder: (context, state) =>
+                    _LocaleAwareBranch(builder: () => ChatScreen()),
               ),
             ],
           ),
@@ -101,7 +133,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/profile',
-                builder: (context, state) => const ProfileScreen(),
+                builder: (context, state) =>
+                    _LocaleAwareBranch(builder: () => ProfileScreen()),
               ),
             ],
           ),
@@ -122,6 +155,36 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const TeamAvailabilityScreen(),
       ),
+      GoRoute(
+        path: '/settings/edit-profile',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/settings/notifications',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/settings/privacy',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const PrivacySecurityScreen(),
+      ),
+      GoRoute(
+        path: '/settings/language',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const LanguageScreen(),
+      ),
+      GoRoute(
+        path: '/settings/help',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const HelpSupportScreen(),
+      ),
+      GoRoute(
+        path: '/settings/about',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AboutScreen(),
+      ),
     ],
   );
 });
@@ -134,12 +197,14 @@ class _RoleDashboard extends ConsumerWidget {
     final authRepo = ref.watch(authRepositoryProvider);
     final user = authRepo.currentUser;
 
-    if (user == null) return const EmployeeDashboard();
+    // Non-const on purpose: a const instance would short-circuit rebuilds when
+    // the language changes, leaving the dashboard in the previous language.
+    if (user == null) return EmployeeDashboard();
 
     return switch (user.role) {
-      UserRole.ceo => const CeoDashboard(),
-      UserRole.manager => const ManagerDashboard(),
-      UserRole.employee || UserRole.admin => const EmployeeDashboard(),
+      UserRole.ceo => CeoDashboard(),
+      UserRole.manager => ManagerDashboard(),
+      UserRole.employee || UserRole.admin => EmployeeDashboard(),
     };
   }
 }

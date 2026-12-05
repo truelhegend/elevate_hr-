@@ -6,6 +6,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/data/models/performance.dart';
 import '../../../core/data/providers.dart';
 import '../../../shared/widgets/custom_card.dart';
@@ -84,7 +86,7 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Performance',
+                AppStrings.performance,
                 style: GoogleFonts.inter(
                   fontSize: AppSizes.s28,
                   fontWeight: FontWeight.bold,
@@ -112,10 +114,10 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen>
                           fontSize: AppSizes.s14,
                           fontWeight: FontWeight.w600,
                         ),
-                        tabs: const [
-                          Tab(text: 'Weekly'),
-                          Tab(text: 'Monthly'),
-                          Tab(text: 'Yearly'),
+                        tabs: [
+                          Tab(text: AppStrings.weekly),
+                          Tab(text: AppStrings.monthly),
+                          Tab(text: AppStrings.yearly),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -149,7 +151,7 @@ class _PerformanceScreenState extends ConsumerState<PerformanceScreen>
                   padding: AppSizes.p24,
                   child: Center(
                     child: Text(
-                      'No performance data available',
+                      AppStrings.noPerformanceData,
                       style: GoogleFonts.inter(
                         fontSize: AppSizes.s14,
                         color: AppColors.grey400,
@@ -192,7 +194,7 @@ class _ScoreOverview extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'out of 100',
+                  AppStrings.outOf100,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s10,
                     color: AppColors.grey500,
@@ -212,7 +214,7 @@ class _ScoreOverview extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  performance.period ?? 'Current Period',
+                  performance.period ?? AppStrings.currentPeriod,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s18,
                     fontWeight: FontWeight.w600,
@@ -236,7 +238,7 @@ class _ScoreOverview extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Grade: ${performance.grade}',
+                  '${AppStrings.grade}: ${performance.grade}',
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s14,
                     color: AppColors.grey500,
@@ -261,7 +263,7 @@ class _PerformanceChart extends StatelessWidget {
     if (data.isEmpty) {
       return Center(
         child: Text(
-          'No trend data available',
+          AppStrings.noTrendData,
           style: GoogleFonts.inter(
             fontSize: AppSizes.s14,
             color: AppColors.grey400,
@@ -340,7 +342,7 @@ class _CategoryBreakdown extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Score Breakdown',
+            AppStrings.scoreBreakdown,
             style: GoogleFonts.inter(
               fontSize: AppSizes.s18,
               fontWeight: FontWeight.w600,
@@ -357,7 +359,7 @@ class _CategoryBreakdown extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        entry.key,
+                        tr(entry.key),
                         style: GoogleFonts.inter(
                           fontSize: AppSizes.s14,
                           fontWeight: FontWeight.w500,

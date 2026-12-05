@@ -72,7 +72,7 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
     if (_startDate == null || _endDate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please select start and end dates', style: GoogleFonts.inter()),
+          content: Text(AppStrings.pleaseSelectDates, style: GoogleFonts.inter()),
           backgroundColor: AppColors.error,
         ),
       );
@@ -81,7 +81,7 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
     if (_selectedLeaveType == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please select a leave type', style: GoogleFonts.inter()),
+          content: Text(AppStrings.pleaseSelectLeaveType, style: GoogleFonts.inter()),
           backgroundColor: AppColors.error,
         ),
       );
@@ -106,7 +106,7 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Leave request submitted successfully!', style: GoogleFonts.inter()),
+            content: Text(AppStrings.leaveSubmitted, style: GoogleFonts.inter()),
             backgroundColor: AppColors.success,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -120,7 +120,7 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to submit leave request. Please try again.', style: GoogleFonts.inter()),
+            content: Text(AppStrings.leaveSubmitFailed, style: GoogleFonts.inter()),
             backgroundColor: AppColors.error,
           ),
         );
@@ -144,7 +144,7 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Only JPG, and PNG files are allowed', style: GoogleFonts.inter()),
+              content: Text(AppStrings.onlyJpgPng, style: GoogleFonts.inter()),
               backgroundColor: AppColors.error,
             ),
           );
@@ -250,7 +250,7 @@ class _LeaveRequestScreenState extends ConsumerState<LeaveRequestScreen> {
                 maxLines: 4,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Please provide a reason';
+                    return AppStrings.pleaseProvideReason;
                   }
                   return null;
                 },
@@ -332,7 +332,7 @@ class _DateField extends StatelessWidget {
                 Text(
                   date != null
                       ? '${date!.day}/${date!.month}/${date!.year}'
-                      : 'Select date',
+                      : AppStrings.selectDate,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s14,
                     color: date != null
@@ -397,7 +397,7 @@ class _DocumentUpload extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  selectedFile != null ? selectedFile!.name : 'Tap to upload file',
+                  selectedFile != null ? selectedFile!.name : AppStrings.tapToUploadFile,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s14,
                     fontWeight: FontWeight.w600,
@@ -406,7 +406,7 @@ class _DocumentUpload extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  selectedFile != null ? 'Tap to change file' : 'JPG or PNG (Max 5MB)',
+                  selectedFile != null ? AppStrings.tapToChangeFile : AppStrings.jpgPngMax,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s12,
                     color: AppColors.grey500,

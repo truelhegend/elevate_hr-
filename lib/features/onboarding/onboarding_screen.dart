@@ -20,7 +20,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  final List<_OnboardingData> _pages = const [
+  final List<_OnboardingData> _pages = [
     _OnboardingData(
       icon: Icons.event_available_rounded,
       title: AppStrings.onboarding1Title,

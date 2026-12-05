@@ -172,19 +172,19 @@ class _TeamPerformanceSummary extends StatelessWidget {
           Row(
             children: [
               _TeamMetric(
-                label: 'Avg Score',
+                label: AppStrings.avgScore,
                 value: '${avgScore.toInt()}%',
                 color: AppColors.primary,
               ),
               const SizedBox(width: 16),
               _TeamMetric(
-                label: 'Team Size',
+                label: AppStrings.teamSize,
                 value: '${teamPerformance.length}',
                 color: AppColors.info,
               ),
               const SizedBox(width: 16),
               _TeamMetric(
-                label: 'On Track',
+                label: AppStrings.onTrack,
                 value: '${teamPerformance.where((e) => ((e['currentScore'] as num?)?.toDouble() ?? 0) >= 70).length}',
                 color: AppColors.success,
               ),
@@ -340,7 +340,7 @@ class _PendingLeaveRequestsState extends State<_PendingLeaveRequests> {
           const SizedBox(height: 16),
           if (widget.pendingLeaves.isEmpty)
             Text(
-              'No pending requests',
+              AppStrings.noPendingRequests,
               style: GoogleFonts.inter(
                 fontSize: AppSizes.s14,
                 color: AppColors.grey400,
@@ -480,7 +480,7 @@ class _TeamAvailabilityWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Team Availability',
+                AppStrings.teamAvailability,
                 style: GoogleFonts.inter(
                   fontSize: AppSizes.s18,
                   fontWeight: FontWeight.w600,
@@ -489,7 +489,7 @@ class _TeamAvailabilityWidget extends StatelessWidget {
               TextButton(
                 onPressed: () => context.push('/team-availability'),
                 child: Text(
-                  'View All',
+                  AppStrings.viewAll,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s13,
                     color: AppColors.primary,
@@ -502,11 +502,11 @@ class _TeamAvailabilityWidget extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _AvailabilityChip(label: 'Present', count: presentCount, color: AppColors.present),
+              _AvailabilityChip(label: AppStrings.present, count: presentCount, color: AppColors.present),
               const SizedBox(width: 8),
-              _AvailabilityChip(label: 'Remote', count: remoteCount, color: AppColors.remote),
+              _AvailabilityChip(label: AppStrings.workingRemote, count: remoteCount, color: AppColors.remote),
               const SizedBox(width: 8),
-              _AvailabilityChip(label: 'On Leave', count: onLeaveCount, color: AppColors.onLeave),
+              _AvailabilityChip(label: AppStrings.onLeaveLabel, count: onLeaveCount, color: AppColors.onLeave),
             ],
           ),
         ],
@@ -584,11 +584,11 @@ class _DepartmentSummary extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          _StatRow(label: 'Total Employees', value: '$totalEmployees'),
+          _StatRow(label: AppStrings.totalEmployees, value: '$totalEmployees'),
           const SizedBox(height: 12),
-          _StatRow(label: 'Departments', value: '$departmentCount'),
+          _StatRow(label: AppStrings.departments, value: '$departmentCount'),
           const SizedBox(height: 12),
-          _StatRow(label: 'Pending Approvals', value: '$pendingApprovals'),
+          _StatRow(label: AppStrings.pendingApprovals, value: '$pendingApprovals'),
         ],
       ),
     );

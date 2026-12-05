@@ -3,13 +3,16 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/data/models/user.dart';
 import '../../../core/data/providers.dart';
+import '../../../core/l10n/locale_provider.dart';
 import '../../../main.dart';
 import '../../../shared/widgets/custom_card.dart';
+import '../../../shared/widgets/settings_section.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -47,6 +50,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  Future<void> _openEditProfile() async {
+    final updated = await context.push<bool>('/settings/edit-profile');
+    if (updated == true) {
+      await _loadData();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -58,12 +68,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final user = _user;
 
     if (user == null) {
-      return const SafeArea(
-        child: Center(child: Text('Failed to load profile')),
+      return SafeArea(
+        child: Center(child: Text(AppStrings.failedLoadProfile)),
       );
     }
 
     final themeProvider = ref.watch(themeProviderOverride);
+    final language = ref.watch(localeProviderOverride).language;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -72,6 +83,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             CustomCard(
               padding: AppSizes.p24,
+              onTap: _openEditProfile,
               child: Column(
                 children: [
                   Stack(
@@ -98,7 +110,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
-                            Icons.camera_alt_rounded,
+                            Icons.edit_rounded,
                             size: 16,
                             color: Colors.white,
                           ),
@@ -116,7 +128,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    user.position,
+                    user.position.isEmpty ? AppStrings.unknown : user.position,
                     style: GoogleFonts.inter(
                       fontSize: AppSizes.s14,
                       color: AppColors.grey500,
@@ -134,15 +146,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _ProfileStat(label: 'Department', value: user.department),
+                      _ProfileStat(
+                        label: AppStrings.department,
+                        value: user.department.isEmpty
+                            ? AppStrings.unknown
+                            : user.department,
+                      ),
                       Container(
                         width: 1,
                         height: 32,
                         color: AppColors.grey200,
                         margin: const EdgeInsets.symmetric(horizontal: 24),
                       ),
-                      _ProfileStat(label: 'Employee ID', value: user.employeeId),
+                      _ProfileStat(
+                        label: AppStrings.employeeId,
+                        value: user.employeeId,
+                      ),
                     ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    AppStrings.editProfileSubtitle,
+                    style: GoogleFonts.inter(
+                      fontSize: AppSizes.s12,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ],
               ),
@@ -153,49 +182,55 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
             const SizedBox(height: 16),
 
-            _SettingsSection(
+            SettingsSection(
               title: AppStrings.settings,
               children: [
-                _SettingsTile(
+                SettingsTile(
                   icon: Icons.person_outline_rounded,
-                  title: 'Edit Profile',
-                  onTap: () {},
+                  title: AppStrings.editProfile,
+                  subtitle: AppStrings.editProfileSubtitle,
+                  onTap: _openEditProfile,
                 ),
-                _SettingsTile(
+                SettingsTile(
                   icon: Icons.notifications_outlined,
-                  title: 'Notification Settings',
-                  onTap: () {},
+                  title: AppStrings.notificationSettings,
+                  subtitle: AppStrings.notificationSettingsSubtitle,
+                  onTap: () => context.push('/settings/notifications'),
                 ),
-                _SettingsTile(
+                SettingsTile(
                   icon: Icons.lock_outline_rounded,
-                  title: 'Privacy & Security',
-                  onTap: () {},
+                  title: AppStrings.privacySecurity,
+                  subtitle: AppStrings.privacySecuritySubtitle,
+                  onTap: () => context.push('/settings/privacy'),
                 ),
-                _SettingsTile(
+                SettingsTile(
                   icon: Icons.language_rounded,
                   title: AppStrings.language,
+                  subtitle: AppStrings.languageSubtitle,
                   trailing: Text(
-                    'English',
+                    language.nativeName,
                     style: GoogleFonts.inter(
-                      fontSize: AppSizes.s14,
+                      fontSize: AppSizes.s13,
                       color: AppColors.grey500,
                     ),
                   ),
-                  onTap: () {},
+                  onTap: () => context.push('/settings/language'),
                 ),
               ],
-            )
-                .animate()
-                .fadeIn(delay: 200.ms, duration: 600.ms),
+            ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
 
             const SizedBox(height: 16),
 
-            _SettingsSection(
-              title: 'Preferences',
+            SettingsSection(
+              title: AppStrings.preferences,
               children: [
-                _SettingsTile(
+                SettingsTile(
                   icon: Icons.dark_mode_outlined,
                   title: AppStrings.darkMode,
+                  showChevron: false,
+                  onTap: () {
+                    ref.read(themeProviderOverride.notifier).toggleTheme();
+                  },
                   trailing: Switch(
                     value: themeProvider.isDark,
                     onChanged: (_) {
@@ -203,41 +238,41 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     },
                     activeThumbColor: AppColors.primary,
                   ),
-                  onTap: () {
-                    ref.read(themeProviderOverride.notifier).toggleTheme();
-                  },
                 ),
-                _SettingsTile(
+                SettingsTile(
                   icon: Icons.help_outline_rounded,
                   title: AppStrings.helpSupport,
-                  onTap: () {},
+                  subtitle: AppStrings.helpSupportSubtitle,
+                  onTap: () => context.push('/settings/help'),
                 ),
-                _SettingsTile(
+                SettingsTile(
                   icon: Icons.info_outline_rounded,
                   title: AppStrings.about,
                   trailing: Text(
                     AppStrings.version,
                     style: GoogleFonts.inter(
-                      fontSize: AppSizes.s14,
+                      fontSize: AppSizes.s13,
                       color: AppColors.grey500,
                     ),
                   ),
-                  onTap: () {},
+                  onTap: () => context.push('/settings/about'),
                 ),
               ],
-            )
-                .animate()
-                .fadeIn(delay: 400.ms, duration: 600.ms),
+            ).animate().fadeIn(delay: 400.ms, duration: 600.ms),
 
             const SizedBox(height: 16),
 
             CustomCard(
               padding: AppSizes.p16,
-              onTap: () => _showLogoutDialog(),
+              onTap: _showLogoutDialog,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.logout_rounded, color: AppColors.error, size: 20),
+                  const Icon(
+                    Icons.logout_rounded,
+                    color: AppColors.error,
+                    size: 20,
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     AppStrings.logout,
@@ -249,9 +284,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ),
                 ],
               ),
-            )
-                .animate()
-                .fadeIn(delay: 600.ms, duration: 600.ms),
+            ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
 
             const SizedBox(height: 32),
           ],
@@ -265,15 +298,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Logout', style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
+        title: Text(
+          AppStrings.logout,
+          style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+        ),
         content: Text(
-          'Are you sure you want to logout?',
+          AppStrings.logoutConfirm,
           style: GoogleFonts.inter(color: AppColors.grey600),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppStrings.cancel, style: GoogleFonts.inter(color: AppColors.grey500)),
+            child: Text(
+              AppStrings.cancel,
+              style: GoogleFonts.inter(color: AppColors.grey500),
+            ),
           ),
           TextButton(
             onPressed: () async {
@@ -323,81 +362,6 @@ class _ProfileStat extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SettingsSection extends StatelessWidget {
-  final String title;
-  final List<Widget> children;
-
-  const _SettingsSection({required this.title, required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomCard(
-      padding: AppSizes.p8,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Text(
-              title,
-              style: GoogleFonts.inter(
-                fontSize: AppSizes.s13,
-                fontWeight: FontWeight.w600,
-                color: AppColors.grey500,
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final Widget? trailing;
-  final VoidCallback onTap;
-
-  const _SettingsTile({
-    required this.icon,
-    required this.title,
-    this.trailing,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: AppColors.grey600),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                title,
-                style: GoogleFonts.inter(
-                  fontSize: AppSizes.s15,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ),
-              ),
-            ),
-            if (trailing != null)
-              trailing!
-            else
-              const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.grey400),
-          ],
-        ),
-      ),
     );
   }
 }

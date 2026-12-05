@@ -1,3 +1,5 @@
+import '../../l10n/app_localizations.dart';
+
 enum LeaveType { annual, sick, emergency, personal, maternity, unpaid }
 enum LeaveStatus { pending, approved, rejected, cancelled }
 
@@ -55,30 +57,30 @@ class LeaveRequest {
   String get typeName {
     switch (type) {
       case LeaveType.annual:
-        return 'Annual Leave';
+        return tr('Annual Leave');
       case LeaveType.sick:
-        return 'Sick Leave';
+        return tr('Sick Leave');
       case LeaveType.emergency:
-        return 'Emergency Leave';
+        return tr('Emergency Leave');
       case LeaveType.personal:
-        return 'Personal Leave';
+        return tr('Personal Leave');
       case LeaveType.maternity:
-        return 'Maternity Leave';
+        return tr('Maternity Leave');
       case LeaveType.unpaid:
-        return 'Unpaid Leave';
+        return tr('Unpaid Leave');
     }
   }
 
   String get statusName {
     switch (status) {
       case LeaveStatus.pending:
-        return 'Pending';
+        return tr('Pending');
       case LeaveStatus.approved:
-        return 'Approved';
+        return tr('Approved');
       case LeaveStatus.rejected:
-        return 'Rejected';
+        return tr('Rejected');
       case LeaveStatus.cancelled:
-        return 'Cancelled';
+        return tr('Cancelled');
     }
   }
 
@@ -324,17 +326,17 @@ class LeaveBalance {
   String get typeName {
     switch (type.toUpperCase()) {
       case 'ANNUAL':
-        return 'Annual Leave';
+        return tr('Annual Leave');
       case 'SICK':
-        return 'Sick Leave';
+        return tr('Sick Leave');
       case 'EMERGENCY':
-        return 'Emergency Leave';
+        return tr('Emergency Leave');
       case 'PERSONAL':
-        return 'Personal Leave';
+        return tr('Personal Leave');
       case 'MATERNITY':
-        return 'Maternity Leave';
+        return tr('Maternity Leave');
       case 'UNPAID':
-        return 'Unpaid Leave';
+        return tr('Unpaid Leave');
       default:
         return type;
     }

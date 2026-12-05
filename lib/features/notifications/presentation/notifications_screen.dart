@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/data/models/notification.dart' as models;
 import '../../../core/data/providers.dart';
 import '../../../core/utils/extensions.dart';
@@ -131,14 +132,14 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     if (_isLoading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Notifications')),
+        appBar: AppBar(title: Text(AppStrings.notifications)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(AppStrings.notifications),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded),
           onPressed: () => Navigator.pop(context),
@@ -148,7 +149,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             TextButton(
               onPressed: _markAllRead,
               child: Text(
-                'Mark all read',
+                AppStrings.markAllRead,
                 style: GoogleFonts.inter(
                   fontSize: AppSizes.s13,
                   color: AppColors.primary,
@@ -178,7 +179,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No notifications',
+                    AppStrings.noNotifications,
                     style: GoogleFonts.inter(
                       fontSize: AppSizes.s18,
                       fontWeight: FontWeight.w600,
@@ -186,7 +187,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'You\'re all caught up!',
+                    AppStrings.allCaughtUp,
                     style: GoogleFonts.inter(
                       fontSize: AppSizes.s14,
                       color: AppColors.grey500,

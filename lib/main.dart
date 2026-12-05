@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide LocalStorage;
 import 'core/config/app_config.dart';
 import 'core/constants/app_strings.dart';
+import 'core/l10n/app_localizations.dart';
+import 'core/l10n/locale_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
 import 'core/router/app_router.dart';
@@ -116,6 +119,11 @@ class ElevateHRApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final themeProvider = ref.watch(themeProviderOverride);
+    final locale = ref.watch(localeProviderOverride).locale;
+
+    // Resolve before descendants build so AppStrings getters and models see the
+    // same locale as the MaterialApp.
+    AppLocalizations.current = AppLocalizations(locale);
 
     return MaterialApp.router(
       title: AppStrings.appName,
@@ -123,6 +131,19 @@ class ElevateHRApp extends ConsumerWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeProvider.themeMode,
+      locale: locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      // The locale provider keeps AppLocalizations.current in sync before it
+      // notifies listeners. Do not re-read Localizations.localeOf() here: during
+      // a locale change the inherited locale can still be the previous value,
+      // which would overwrite the new lookup while children rebuild.
+      builder: (context, child) => child ?? const SizedBox.shrink(),
       routerConfig: router,
     );
   }

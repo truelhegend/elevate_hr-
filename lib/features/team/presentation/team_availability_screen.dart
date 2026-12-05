@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
+import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/data/models/user.dart';
 import '../../../core/data/providers.dart';
 import '../../../core/utils/helpers.dart';
@@ -73,11 +75,28 @@ class _TeamAvailabilityScreenState
     return _teamMembers.where((m) => m['status'] == status).length;
   }
 
+  String _filterLabel(String filter) {
+    switch (filter) {
+      case 'Present':
+        return AppStrings.present;
+      case 'Late':
+        return AppStrings.late;
+      case 'Remote':
+        return AppStrings.workingRemote;
+      case 'On Leave':
+        return AppStrings.onLeaveLabel;
+      case 'Absent':
+        return AppStrings.absent;
+      default:
+        return AppStrings.all;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Team Availability')),
+        appBar: AppBar(title: Text(AppStrings.teamAvailability)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -88,7 +107,7 @@ class _TeamAvailabilityScreenState
     if (isEmployee) {
       return Scaffold(
         appBar: AppBar(
-          title: const Text('Team Availability'),
+          title: Text(AppStrings.teamAvailability),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_rounded),
             onPressed: () => Navigator.pop(context),
@@ -100,7 +119,7 @@ class _TeamAvailabilityScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Team Availability'),
+        title: Text(AppStrings.teamAvailability),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_rounded),
           onPressed: () => Navigator.pop(context),
@@ -113,31 +132,31 @@ class _TeamAvailabilityScreenState
             child: Row(
               children: [
                 _SummaryChip(
-                  label: 'Present',
+                  label: AppStrings.present,
                   count: _countByStatus('PRESENT'),
                   color: AppColors.present,
                 ),
                 const SizedBox(width: 8),
                 _SummaryChip(
-                  label: 'Late',
+                  label: AppStrings.late,
                   count: _countByStatus('LATE'),
                   color: AppColors.late,
                 ),
                 const SizedBox(width: 8),
                 _SummaryChip(
-                  label: 'Remote',
+                  label: AppStrings.workingRemote,
                   count: _countByStatus('REMOTE'),
                   color: AppColors.remote,
                 ),
                 const SizedBox(width: 8),
                 _SummaryChip(
-                  label: 'On Leave',
+                  label: AppStrings.onLeaveLabel,
                   count: _countByStatus('ON_LEAVE'),
                   color: AppColors.onLeave,
                 ),
                 const SizedBox(width: 8),
                 _SummaryChip(
-                  label: 'Absent',
+                  label: AppStrings.absent,
                   count: _countByStatus('ABSENT'),
                   color: AppColors.absent,
                 ),
@@ -165,7 +184,7 @@ class _TeamAvailabilityScreenState
                     ),
                     child: Center(
                       child: Text(
-                        filter,
+                        _filterLabel(filter),
                         style: GoogleFonts.inter(
                           fontSize: AppSizes.s13,
                           fontWeight: FontWeight.w600,
@@ -185,7 +204,7 @@ class _TeamAvailabilityScreenState
             child: _filteredMembers.isEmpty
                 ? Center(
                     child: Text(
-                      'No team members found',
+                      AppStrings.noTeamMembers,
                       style: GoogleFonts.inter(
                         fontSize: AppSizes.s14,
                         color: AppColors.grey400,
@@ -243,7 +262,7 @@ class _EmployeeAvailabilityNotice extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Team availability',
+                AppStrings.teamAvailability,
                 style: GoogleFonts.inter(
                   fontSize: AppSizes.s16,
                   fontWeight: FontWeight.w700,
@@ -252,9 +271,7 @@ class _EmployeeAvailabilityNotice extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Your team’s daily attendance is managed by your manager or HR. '
-                'Check with them for the latest availability, or use the '
-                'Dashboard to mark your own attendance and request leave.',
+                AppStrings.teamAvailabilityNotice,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.inter(
                   fontSize: AppSizes.s13,
@@ -332,25 +349,25 @@ class _TeamMemberCard extends StatelessWidget {
     String statusDisplay;
     switch (status) {
       case 'PRESENT':
-        statusDisplay = 'Present';
+        statusDisplay = AppStrings.present;
         break;
       case 'LATE':
-        statusDisplay = 'Late';
+        statusDisplay = AppStrings.late;
         break;
       case 'REMOTE':
-        statusDisplay = 'Remote';
+        statusDisplay = AppStrings.workingRemote;
         break;
       case 'ON_LEAVE':
-        statusDisplay = 'On Leave';
+        statusDisplay = AppStrings.onLeaveLabel;
         break;
       case 'ABSENT':
-        statusDisplay = 'Absent';
+        statusDisplay = AppStrings.absent;
         break;
       default:
         statusDisplay = status;
     }
 
-    final statusColor = AppHelpers.getStatusColor(statusDisplay);
+    final statusColor = AppHelpers.getStatusColor(status);
 
     return CustomCard(
       padding: AppSizes.p16,
@@ -383,7 +400,7 @@ class _TeamMemberCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 if (clockIn != null || clockOut != null)
                   Text(
-                    'In: ${clockIn != null ? DateTime.tryParse(clockIn)?.toString().substring(11, 16) ?? '--:--' : '--:--'} • Out: ${clockOut != null ? DateTime.tryParse(clockOut)?.toString().substring(11, 16) ?? '--:--' : '--:--'}',
+                    '${tr('In')}: ${clockIn != null ? DateTime.tryParse(clockIn)?.toString().substring(11, 16) ?? '--:--' : '--:--'} • ${tr('Out')}: ${clockOut != null ? DateTime.tryParse(clockOut)?.toString().substring(11, 16) ?? '--:--' : '--:--'}',
                     style: GoogleFonts.inter(
                       fontSize: AppSizes.s12,
                       color: AppColors.grey500,

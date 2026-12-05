@@ -9,6 +9,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/data/providers.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -40,8 +41,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   void initState() {
     super.initState();
     _checkBiometrics();
-    // Biometrics only make sense once this device holds a Supabase session.
-    _hasSavedSession = ref.read(authRepositoryProvider).hasSavedSession;
+    // Biometrics only make sense once this device holds a Supabase session and
+    // the user has left biometric sign-in enabled in Settings.
+    _hasSavedSession =
+        ref.read(authRepositoryProvider).hasSavedSession &&
+        ref.read(localStorageProvider).isBiometricEnabled;
   }
 
   Future<void> _checkBiometrics() async {
@@ -71,7 +75,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           final error = ref.read(authStateProvider).error;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(error ?? 'Login failed'),
+              content: Text(error ?? AppStrings.loginFailed),
               backgroundColor: Colors.red,
             ),
           );
@@ -111,7 +115,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final error = ref.read(authStateProvider).error;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error ?? 'Biometric login failed'),
+          content: Text(error ?? AppStrings.biometricLoginFailed),
           backgroundColor: Colors.red,
         ),
       );
@@ -133,7 +137,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final idToken = googleAuth.idToken;
 
       if (idToken == null) {
-        throw Exception('Failed to get Google ID token');
+        throw Exception(tr('Failed to get Google ID token'));
       }
 
       final authNotifier = ref.read(authStateProvider.notifier);
@@ -147,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           final error = ref.read(authStateProvider).error;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(error ?? 'Google login failed'),
+              content: Text(error ?? AppStrings.googleLoginFailed),
               backgroundColor: Colors.red,
             ),
           );
@@ -158,7 +162,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Google login failed: $e'),
+            content: Text('${AppStrings.googleLoginFailed}: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -240,7 +244,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 CustomTextField(
                   controller: _emailController,
                   labelText: AppStrings.emailLabel,
-                  hintText: 'Enter your email or employee ID',
+                  hintText: AppStrings.enterEmailOrEmployeeId,
                   prefixIcon: Icons.person_outline_rounded,
                   keyboardType: TextInputType.emailAddress,
                   validator: Validators.email,
@@ -253,7 +257,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 CustomTextField(
                   controller: _passwordController,
                   labelText: AppStrings.passwordLabel,
-                  hintText: 'Enter your password',
+                  hintText: AppStrings.enterPassword,
                   prefixIcon: Icons.lock_outline_rounded,
                   obscureText: _obscurePassword,
                   validator: Validators.required,
@@ -310,8 +314,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         final email = _emailController.text.trim();
                         if (email.isEmpty || !email.contains('@')) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Enter your email address first'),
+                            SnackBar(
+                              content: Text(AppStrings.enterEmailFirst),
                               backgroundColor: Colors.orange,
                             ),
                           );
@@ -321,15 +325,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         try {
                           await ref.read(authRepositoryProvider).forgotPassword(email);
                           messenger.showSnackBar(
-                            const SnackBar(
-                              content: Text('Password reset email sent'),
+                            SnackBar(
+                              content: Text(AppStrings.passwordResetSent),
                               backgroundColor: AppColors.success,
                             ),
                           );
                         } catch (e) {
                           messenger.showSnackBar(
                             SnackBar(
-                              content: Text('Could not send reset email: $e'),
+                              content: Text('${AppStrings.resetEmailFailed}: $e'),
                               backgroundColor: Colors.red,
                             ),
                           );
@@ -407,7 +411,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _SocialButton(
                           icon: Icons.apple_rounded,
                           label: 'Apple',
-                          onTap: () {},
+                          onTap: () => ScaffoldMessenger.of(context)
+                              .showSnackBar(
+                            SnackBar(content: Text(AppStrings.comingSoon)),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -415,7 +422,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _SocialButton(
                           icon: Icons.business_rounded,
                           label: 'SSO',
-                          onTap: () {},
+                          onTap: () => ScaffoldMessenger.of(context)
+                              .showSnackBar(
+                            SnackBar(content: Text(AppStrings.comingSoon)),
+                          ),
                         ),
                       ),
                     ],
@@ -438,8 +448,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       } catch (_) {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Could not open email client'),
+                            SnackBar(
+                              content: Text(AppStrings.emailClientError),
                               backgroundColor: AppColors.error,
                             ),
                           );

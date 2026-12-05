@@ -9,6 +9,7 @@ class LocalStorage {
 
   static const String _onboardingKey = 'onboarding_complete';
   static const String _userKey = 'current_user';
+  static const String _biometricKey = 'biometric_login_enabled';
 
   LocalStorage(this._prefs, this._secureStorage);
 
@@ -35,6 +36,12 @@ class LocalStorage {
 
   Future<void> clearUser() async {
     await _prefs.remove(_userKey);
+  }
+
+  // Biometric sign-in preference (device-local).
+  bool get isBiometricEnabled => _prefs.getBool(_biometricKey) ?? true;
+  Future<void> setBiometricEnabled(bool value) async {
+    await _prefs.setBool(_biometricKey, value);
   }
 
   // Clear all

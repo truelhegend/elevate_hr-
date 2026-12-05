@@ -83,6 +83,9 @@ class AuthRepository {
     await client.auth.resetPasswordForEmail(email.trim());
   }
 
+  /// Re-reads the signed-in profile after an edit so cached UI stays in sync.
+  Future<User> refreshProfile() => _loadProfile();
+
   Future<User> googleLogin(String idToken) async {
     final response = await client.auth.signInWithIdToken(
       provider: OAuthProvider.google,

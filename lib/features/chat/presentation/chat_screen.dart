@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/data/models/chat.dart';
 import '../../../core/data/repositories/chat_repository.dart';
 import '../../../core/data/providers.dart';
@@ -73,14 +74,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Messages',
+                  AppStrings.chatTitle,
                   style: GoogleFonts.inter(
                     fontSize: AppSizes.s28,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(AppStrings.comingSoon)),
+                  ),
                   icon: const Icon(Icons.edit_square, size: 22),
                 ),
               ],
@@ -115,7 +118,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         setState(() => _query = value.trim().toLowerCase());
                       },
                       decoration: InputDecoration(
-                        hintText: 'Search conversations...',
+                        hintText: AppStrings.searchConversations,
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
@@ -169,8 +172,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 if (rooms.isEmpty) {
                   return _ChatEmptyState(
                     message: _query.isEmpty
-                        ? 'No conversations yet.'
-                        : 'No conversations match "$_query".',
+                        ? AppStrings.noConversationsYet
+                        : '${AppStrings.noConversationMatch} "$_query".',
                   );
                 }
 
@@ -290,7 +293,7 @@ class _ChatRoomTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     chat.lastMessage.isEmpty
-                        ? 'No messages yet'
+                        ? AppStrings.noMessagesYet
                         : chat.lastMessage,
                     style: GoogleFonts.inter(
                       fontSize: AppSizes.s13,
@@ -452,7 +455,7 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
         );
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Message not sent: ${_errorMessage(error)}')),
+        SnackBar(content: Text('${AppStrings.messageNotSent}: ${_errorMessage(error)}')),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -505,11 +508,15 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(AppStrings.comingSoon)),
+            ),
             icon: const Icon(Icons.videocam_outlined, size: 22),
           ),
           IconButton(
-            onPressed: () {},
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(AppStrings.comingSoon)),
+            ),
             icon: const Icon(Icons.phone_outlined, size: 22),
           ),
         ],
@@ -536,7 +543,9 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: () {},
+                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(AppStrings.comingSoon)),
+                    ),
                     icon: const Icon(Icons.attach_file_rounded, size: 22),
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -551,7 +560,7 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
                         controller: _messageController,
                         cursorColor: theme.colorScheme.primary,
                         decoration: InputDecoration(
-                          hintText: 'Type a message...',
+                          hintText: AppStrings.typeMessage,
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
@@ -615,7 +624,7 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
     if (_messages.isEmpty) {
       return _ChatEmptyState(
         message:
-            'No messages yet.\nSay hello to ${widget.chat.name.split(' ').first}.',
+            '${AppStrings.noMessagesYet}.\n${AppStrings.sayHelloTo} ${widget.chat.name.split(' ').first}.',
       );
     }
 
@@ -712,7 +721,7 @@ class _ChatErrorState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Could not load messages',
+              AppStrings.couldNotLoadMessages,
               style: GoogleFonts.inter(
                 fontSize: AppSizes.s15,
                 fontWeight: FontWeight.w600,
@@ -728,7 +737,7 @@ class _ChatErrorState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onRetry, child: const Text('Retry')),
+            FilledButton(onPressed: onRetry, child: Text(AppStrings.retry)),
           ],
         ),
       ),
@@ -770,12 +779,12 @@ String _formatRoomTime(DateTime time) {
       time.year == yesterday.year &&
       time.month == yesterday.month &&
       time.day == yesterday.day;
-  if (isYesterday) return 'Yesterday';
+  if (isYesterday) return AppStrings.yesterday;
 
   return DateFormat('MMM d').format(time);
 }
 
 String _errorMessage(Object? error) {
-  if (error == null) return 'Unknown error';
+  if (error == null) return AppStrings.unknownError;
   return error.toString().replaceFirst('Exception: ', '');
 }
