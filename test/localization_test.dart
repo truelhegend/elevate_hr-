@@ -57,6 +57,37 @@ void main() {
     );
   });
 
+  test('attachment strings are translated in every language', () {
+    const keys = [
+      'Add attachment',
+      'Photo',
+      'Document',
+      'Uploading...',
+      'That file is too large (max 20 MB).',
+      'Attachment not sent',
+      'Could not open attachment',
+      'Could not open the picker',
+    ];
+
+    for (final language in appLanguages) {
+      if (language.code == 'en') continue;
+      for (final key in keys) {
+        final value = translations[language.code]?[key];
+        expect(
+          value,
+          isNotNull,
+          reason: '${language.code} is missing "$key"',
+        );
+        expect(value, isNotEmpty);
+      }
+    }
+
+    // Curated overrides: Google returned the verb "dokumentieren" and the
+    // download wording "téléchargement".
+    expect(translations['de']?['Document'], 'Dokument');
+    expect(translations['fr']?['Uploading...'], 'Envoi en cours...');
+  });
+
   test('changing language updates the global lookup immediately', () async {
     SharedPreferences.setMockInitialValues({});
     final provider = LocaleProvider();

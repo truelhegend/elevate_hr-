@@ -1,11 +1,15 @@
 import 'dart:async';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:mime/mime.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
@@ -799,6 +803,7 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
   RealtimeChannel? _channel;
   bool _loading = true;
   bool _sending = false;
+  bool _uploading = false;
   String? _error;
 
   @override
@@ -891,6 +896,92 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
     }
   }
 
+  static const _maxAttachmentBytes = 20 * 1024 * 1024;
+
+  Future<void> _pickAttachment() async {
+    final kind = await showModalBottomSheet<_AttachmentKind>(
+      context: context,
+      useSafeArea: true,
+      builder: (_) => const _AttachmentSourceSheet(),
+    );
+    if (!mounted || kind == null) return;
+
+    try {
+      if (kind == _AttachmentKind.photo) {
+        final picked = await ImagePicker().pickImage(
+          source: ImageSource.gallery,
+          maxWidth: 2048,
+          imageQuality: 88,
+        );
+        if (picked == null) return;
+        final bytes = await picked.readAsBytes();
+        await _uploadAttachment(
+          name: picked.name,
+          bytes: bytes,
+          type: MessageType.image,
+          mimeType: picked.mimeType ?? lookupMimeType(picked.name),
+        );
+      } else {
+        final picked = await openFile();
+        if (!mounted || picked == null) return;
+        final bytes = await picked.readAsBytes();
+        final mime =
+            picked.mimeType ?? lookupMimeType(picked.name, headerBytes: bytes);
+        await _uploadAttachment(
+          name: picked.name,
+          bytes: bytes,
+          type: (mime?.startsWith('image/') ?? false)
+              ? MessageType.image
+              : MessageType.file,
+          mimeType: mime,
+        );
+      }
+    } catch (error) {
+      _showAttachmentError(AppStrings.couldNotPickAttachment, error);
+    }
+  }
+
+  Future<void> _uploadAttachment({
+    required String name,
+    required List<int> bytes,
+    required MessageType type,
+    String? mimeType,
+  }) async {
+    if (bytes.length > _maxAttachmentBytes) {
+      _showAttachmentError(AppStrings.attachmentTooLarge, null);
+      return;
+    }
+
+    setState(() => _uploading = true);
+    try {
+      final message = await _repository.sendAttachment(
+        roomId: widget.chat.id,
+        fileName: name,
+        bytes: bytes,
+        type: type,
+        mimeType: mimeType,
+      );
+      if (!mounted) return;
+
+      if (!_messages.any((item) => item.id == message.id)) {
+        setState(() => _messages.add(message));
+      }
+      _scrollToBottom();
+    } catch (error) {
+      _showAttachmentError(AppStrings.attachmentNotSent, error);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  void _showAttachmentError(String message, Object? error) {
+    if (!mounted) return;
+    final detail = error == null ? '' : ': ${_errorMessage(error)}';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$message$detail')),
+    );
+  }
+
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
@@ -972,10 +1063,15 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(AppStrings.comingSoon)),
-                    ),
-                    icon: const Icon(Icons.attach_file_rounded, size: 22),
+                    onPressed: _uploading ? null : _pickAttachment,
+                    tooltip: AppStrings.addAttachment,
+                    icon: _uploading
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.attach_file_rounded, size: 22),
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                   Expanded(
@@ -1076,16 +1172,22 @@ class _MessageBubble extends StatelessWidget {
 
   const _MessageBubble({required this.message});
 
+  bool get _isImage =>
+      message.type == MessageType.image && message.attachmentUrl.isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isMe = message.isMe;
+    final fg = isMe ? Colors.white : theme.colorScheme.onSurface;
 
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: _isImage
+            ? const EdgeInsets.all(6)
+            : const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
@@ -1108,13 +1210,15 @@ class _MessageBubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              message.content,
-              style: GoogleFonts.inter(
-                fontSize: AppSizes.s14,
-                color: isMe ? Colors.white : theme.colorScheme.onSurface,
+            if (_isImage)
+              _ImageAttachment(message: message)
+            else if (message.type != MessageType.text)
+              _FileAttachment(message: message, isMe: isMe)
+            else
+              Text(
+                message.content,
+                style: GoogleFonts.inter(fontSize: AppSizes.s14, color: fg),
               ),
-            ),
             const SizedBox(height: 4),
             Text(
               DateFormat('HH:mm').format(message.timestamp),
@@ -1124,6 +1228,241 @@ class _MessageBubble extends StatelessWidget {
                     ? Colors.white.withValues(alpha: 0.7)
                     : theme.colorScheme.onSurfaceVariant,
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ImageAttachment extends StatelessWidget {
+  final ChatMessage message;
+
+  const _ImageAttachment({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width * 0.68;
+
+    return GestureDetector(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => _FullScreenImage(
+            url: message.attachmentUrl,
+            title: message.attachmentName,
+          ),
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Image.network(
+          message.attachmentUrl,
+          width: width,
+          height: width * 0.75,
+          fit: BoxFit.cover,
+          loadingBuilder: (context, child, progress) {
+            if (progress == null) return child;
+            return _AttachmentPlaceholder(
+              width: width,
+              height: width * 0.75,
+              child: const CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            );
+          },
+          errorBuilder: (context, error, stackTrace) => _AttachmentPlaceholder(
+            width: width,
+            height: width * 0.75,
+            child: const Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white70,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AttachmentPlaceholder extends StatelessWidget {
+  final double width;
+  final double height;
+  final Widget child;
+
+  const _AttachmentPlaceholder({
+    required this.width,
+    required this.height,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      color: Colors.black.withValues(alpha: 0.2),
+      alignment: Alignment.center,
+      child: child,
+    );
+  }
+}
+
+class _FileAttachment extends StatelessWidget {
+  final ChatMessage message;
+  final bool isMe;
+
+  const _FileAttachment({required this.message, required this.isMe});
+
+  String get _name =>
+      message.attachmentName.isNotEmpty
+          ? message.attachmentName
+          : message.content;
+
+  Future<void> _open(BuildContext context) async {
+    final uri = Uri.tryParse(message.attachmentUrl);
+    if (uri == null) return;
+
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.couldNotOpenAttachment)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final fg = isMe ? Colors.white : theme.colorScheme.onSurface;
+    final sub = isMe
+        ? Colors.white.withValues(alpha: 0.7)
+        : theme.colorScheme.onSurfaceVariant;
+    final iconColor = isMe ? Colors.white : AppColors.primary;
+
+    return InkWell(
+      onTap: message.attachmentUrl.isEmpty ? null : () => _open(context),
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.insert_drive_file_rounded, color: iconColor, size: 28),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.inter(
+                      fontSize: AppSizes.s14,
+                      fontWeight: FontWeight.w500,
+                      color: fg,
+                    ),
+                  ),
+                  if (message.attachmentSize > 0)
+                    Text(
+                      _formatBytes(message.attachmentSize),
+                      style: GoogleFonts.inter(fontSize: 11, color: sub),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FullScreenImage extends StatelessWidget {
+  final String url;
+  final String title;
+
+  const _FullScreenImage({required this.url, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        title: Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.inter(fontSize: AppSizes.s15),
+        ),
+      ),
+      body: InteractiveViewer(
+        minScale: 0.8,
+        maxScale: 4,
+        child: Center(
+          child: Image.network(
+            url,
+            fit: BoxFit.contain,
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return const CircularProgressIndicator(color: Colors.white);
+            },
+            errorBuilder: (context, error, stackTrace) => const Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white70,
+              size: 48,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _AttachmentKind { photo, document }
+
+class _AttachmentSourceSheet extends StatelessWidget {
+  const _AttachmentSourceSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSizes.p16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              AppStrings.addAttachment,
+              style: GoogleFonts.inter(
+                fontSize: AppSizes.s16,
+                fontWeight: FontWeight.w600,
+                color: theme.colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(AppStrings.photo),
+              onTap: () => Navigator.of(context).pop(_AttachmentKind.photo),
+            ),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              leading: const Icon(Icons.insert_drive_file_outlined),
+              title: Text(AppStrings.document),
+              onTap: () => Navigator.of(context).pop(_AttachmentKind.document),
             ),
           ],
         ),
@@ -1219,4 +1558,10 @@ String _formatRoomTime(DateTime time) {
 String _errorMessage(Object? error) {
   if (error == null) return AppStrings.unknownError;
   return error.toString().replaceFirst('Exception: ', '');
+}
+
+String _formatBytes(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+  return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 }

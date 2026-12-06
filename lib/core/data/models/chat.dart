@@ -9,6 +9,13 @@ class ChatMessage {
   final DateTime timestamp;
   final bool isMe;
   final MessageType type;
+  final String attachmentPath;
+  final String attachmentName;
+  final int attachmentSize;
+  final String attachmentMime;
+
+  /// Time-limited URL resolved by the repository for an attachment path.
+  final String attachmentUrl;
 
   const ChatMessage({
     required this.id,
@@ -19,6 +26,11 @@ class ChatMessage {
     required this.timestamp,
     required this.isMe,
     this.type = MessageType.text,
+    this.attachmentPath = '',
+    this.attachmentName = '',
+    this.attachmentSize = 0,
+    this.attachmentMime = '',
+    this.attachmentUrl = '',
   });
 
   /// Maps a `chat_messages` row that embeds `profiles` as a to-one relation.
@@ -49,6 +61,28 @@ class ChatMessage {
       timestamp: DateTime.parse(json['created_at'] as String).toLocal(),
       isMe: senderId == currentUserId,
       type: _parseType(json['type']),
+      attachmentPath: json['attachment_path'] as String? ?? '',
+      attachmentName: json['attachment_name'] as String? ?? '',
+      attachmentSize: (json['attachment_size'] as num?)?.toInt() ?? 0,
+      attachmentMime: json['attachment_mime'] as String? ?? '',
+    );
+  }
+
+  ChatMessage copyWith({String? attachmentUrl}) {
+    return ChatMessage(
+      id: id,
+      senderId: senderId,
+      senderName: senderName,
+      senderAvatar: senderAvatar,
+      content: content,
+      timestamp: timestamp,
+      isMe: isMe,
+      type: type,
+      attachmentPath: attachmentPath,
+      attachmentName: attachmentName,
+      attachmentSize: attachmentSize,
+      attachmentMime: attachmentMime,
+      attachmentUrl: attachmentUrl ?? this.attachmentUrl,
     );
   }
 

@@ -36,6 +36,7 @@ OVERRIDES: dict[str, dict[str, str]] = {
         "Clock Out": "Pointer le départ",
         "Mark Remote": "Marquer le télétravail",
         "Grade": "Note",
+        "Uploading...": "Envoi en cours...",
     },
     "uk": {
         "Clock In": "Відмітити прихід",
@@ -51,6 +52,8 @@ OVERRIDES: dict[str, dict[str, str]] = {
         "Clock In": "Einstempeln",
         "Clock Out": "Ausstempeln",
         "Mark Remote": "Homeoffice markieren",
+        "Document": "Dokument",
+        "Could not open the picker": "Dateiauswahl konnte nicht geöffnet werden",
     },
     "pt": {
         "Clock In": "Registrar entrada",
@@ -81,6 +84,7 @@ OVERRIDES: dict[str, dict[str, str]] = {
         "Clock In": "उपस्थिति दर्ज करें",
         "Clock Out": "प्रस्थान दर्ज करें",
         "Mark Remote": "दूरस्थ कार्य दर्ज करें",
+        "Add attachment": "अटैचमेंट जोड़ें",
     },
     "bn": {
         "Clock In": "উপস্থিতি চিহ্নিত করুন",

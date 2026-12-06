@@ -10,7 +10,7 @@ class AppStrings {
 
   static String get appName => tr('Elevate HR');
   static String get appTagline => tr('AI-Powered Workforce Management');
-  static String get version => 'v1.0.7';
+  static String get version => 'v1.0.8';
 
   // Onboarding
   static String get onboarding1Title => tr('Manage leave effortlessly');
@@ -207,6 +207,17 @@ class AppStrings {
   static String get unknownError => tr('Unknown error');
   static String get couldNotLoadMessages => tr('Could not load messages');
   static String get messageNotSent => tr('Message not sent');
+
+  // Chat attachments
+  static String get addAttachment => tr('Add attachment');
+  static String get photo => tr('Photo');
+  static String get document => tr('Document');
+  static String get uploadingAttachment => tr('Uploading...');
+  static String get attachmentTooLarge =>
+      tr('That file is too large (max 20 MB).');
+  static String get attachmentNotSent => tr('Attachment not sent');
+  static String get couldNotOpenAttachment => tr('Could not open attachment');
+  static String get couldNotPickAttachment => tr('Could not open the picker');
 
   // Chat compose
   static String get newChat => tr('New chat');

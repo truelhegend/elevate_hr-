@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/chat.dart';
@@ -21,6 +23,15 @@ abstract class ChatService {
     required String content,
   });
 
+  /// Uploads [bytes] to private Storage and posts the matching message.
+  Future<ChatMessage> sendAttachment({
+    required String roomId,
+    required String fileName,
+    required List<int> bytes,
+    required MessageType type,
+    String? mimeType,
+  });
+
   Future<void> markRead(String roomId);
 
   RealtimeChannel? subscribeToRoom({
@@ -36,8 +47,10 @@ abstract class ChatService {
 /// RLS decides which rooms and messages a user can read, and
 /// `my_chat_rooms()` resolves direct-room names and unread counts server-side.
 class ChatRepository implements ChatService {
+  static const _attachmentBucket = 'chat-attachments';
   static const _messageColumns =
       'id, room_id, sender_id, content, type, created_at, '
+      'attachment_path, attachment_name, attachment_size, attachment_mime, '
       'profiles(first_name, last_name, avatar_url)';
 
   final SupabaseClient client;
@@ -102,9 +115,11 @@ class ChatRepository implements ChatService {
         .eq('room_id', roomId)
         .order('created_at', ascending: true);
 
-    return List<Map<String, dynamic>>.from(rows)
+    final messages = List<Map<String, dynamic>>.from(rows)
         .map((row) => ChatMessage.fromJson(row, currentUserId: uid))
         .toList(growable: false);
+
+    return Future.wait(messages.map(_withAttachmentUrl));
   }
 
   @override
@@ -128,6 +143,70 @@ class ChatRepository implements ChatService {
       Map<String, dynamic>.from(row),
       currentUserId: uid,
     );
+  }
+
+  @override
+  Future<ChatMessage> sendAttachment({
+    required String roomId,
+    required String fileName,
+    required List<int> bytes,
+    required MessageType type,
+    String? mimeType,
+  }) async {
+    final uid = _uid;
+    final safeName = _safeFileName(fileName);
+    final objectPath =
+        '$roomId/${DateTime.now().microsecondsSinceEpoch}-$safeName';
+
+    await client.storage.from(_attachmentBucket).uploadBinary(
+      objectPath,
+      Uint8List.fromList(bytes),
+      fileOptions: FileOptions(
+        contentType: mimeType ?? 'application/octet-stream',
+        upsert: false,
+      ),
+    );
+
+    final row = await client
+        .from('chat_messages')
+        .insert({
+          'room_id': roomId,
+          'sender_id': uid,
+          'content': fileName,
+          'type': type == MessageType.image ? 'image' : 'file',
+          'attachment_path': objectPath,
+          'attachment_name': fileName,
+          'attachment_size': bytes.length,
+          'attachment_mime': mimeType,
+        })
+        .select(_messageColumns)
+        .single();
+
+    return _withAttachmentUrl(
+      ChatMessage.fromJson(
+        Map<String, dynamic>.from(row),
+        currentUserId: uid,
+      ),
+    );
+  }
+
+  Future<ChatMessage> _withAttachmentUrl(ChatMessage message) async {
+    if (message.attachmentPath.isEmpty) return message;
+    try {
+      final url = await client.storage
+          .from(_attachmentBucket)
+          .createSignedUrl(message.attachmentPath, 86400);
+      return message.copyWith(attachmentUrl: url);
+    } catch (_) {
+      // The message still renders with its file name if signing fails.
+      return message;
+    }
+  }
+
+  static String _safeFileName(String name) {
+    final base = name.split(RegExp(r'[/\\]')).last.trim();
+    final cleaned = base.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    return cleaned.isEmpty ? 'attachment' : cleaned;
   }
 
   @override
@@ -184,9 +263,11 @@ class ChatRepository implements ChatService {
         .maybeSingle();
 
     if (row == null) return null;
-    return ChatMessage.fromJson(
-      Map<String, dynamic>.from(row),
-      currentUserId: uid,
+    return _withAttachmentUrl(
+      ChatMessage.fromJson(
+        Map<String, dynamic>.from(row),
+        currentUserId: uid,
+      ),
     );
   }
 }

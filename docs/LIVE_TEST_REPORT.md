@@ -1,16 +1,16 @@
 # Elevate HR — Live Test Report
 
-Date: 2026-12-05
+Date: 2026-12-06
 Supabase project: `rrnawwnbhfnjlkgfinxr` (`https://rrnawwnbhfnjlkgfinxr.supabase.co`)
-Client build: `1.0.7+8` (versionCode 8), package `com.elevatehr.elevate_hr`
+Client build: `1.0.8+9` (versionCode 9), package `com.elevatehr.elevate_hr`
 
 ## Artefact
 
 | Item | Value |
 | --- | --- |
-| APK | `~/Downloads/ElevateHR-1.0.7.apk` |
-| Size | 63.9 MB |
-| SHA-256 | `7a02c4280050e5972f15613bdd4f5653dce36a1c6a024e0a1d66f042054df7d7` |
+| APK | `~/Downloads/ElevateHR-1.0.8.apk` |
+| Size | 64.3 MB |
+| SHA-256 | `61a1dc251e828e224328555cf68367f9f97d7c6755b68442d1d589db1a6d4701` |
 | Signing | debug keystore (direct install, not Play Store) |
 | Embedded config | Supabase URL + publishable/anon key |
 | Service-role key | not present in the client bundle |
@@ -58,6 +58,34 @@ On the Galaxy A05 (`R7AXB03RFEE`) with `1.0.7`, the real UI was driven through
 - A second group pass confirmed the empty state greets the full group name
   (`Say hello to Phone Greeting Check.`), not just its first word.
 - The temporary groups and direct room were deleted afterwards.
+
+### Attachments (`1.0.8`)
+
+The chat composer’s paperclip now opens an attachment sheet with **Photo** and
+**Document**. Files upload to the private `chat-attachments` Storage bucket at
+`<room_id>/<object-name>`, and the message row stores the path, name, size and
+MIME type.
+
+- **Photo** uses the system gallery picker and renders inline; tapping opens a
+  full-screen, zoomable view.
+- **Document** uses the system file picker. Images chosen this way still render
+  inline; other files render as a file card with name and size and open through
+  the system handler.
+- Client limit is 20 MB; the bucket enforces 25 MB.
+- Storage policies allow only members of the room whose id is the first path
+  segment to upload or read. Signed URLs are generated per read and expire
+  after 24 hours.
+- New strings are translated across all 26 languages.
+
+Live checks on the Galaxy A05 (`R7AXB03RFEE`) with `1.0.8`:
+
+- The paperclip opened the sheet with **Photo** and **Document**.
+- A 219,183-byte PNG selected through the system picker uploaded as an
+  `image` message, appeared inline in the conversation, and was visible to the
+  other member in `my_chat_rooms()` and `chat_messages`.
+- The signed URL returned HTTP 200 with the exact 219,183-byte original.
+- A non-member’s upload to the same room was rejected by storage RLS.
+- The test object and message were removed afterwards.
 
 ### Delivery and persistence
 
@@ -110,7 +138,7 @@ Driven through the real UI on Daniel's account (Galaxy A05 `R7AXB03RFEE`):
   Arabic applied RTL layout and mirrored the navigation; French applied to a
   previously cached Dashboard tab; switching back to English restored LTR.
 - **Help & Support** opens email/call actions and expandable FAQ answers.
-- **About** shows `v1.0.7 (8)`, the privacy policy, terms, open-source licences,
+- **About** shows `v1.0.8 (9)`, the privacy policy, terms, open-source licences,
   and the website action.
 - Dashboard **Mark Attendance** opens a bottom sheet with Clock In, Clock Out
   and Mark Remote; **Reports** opens the performance screen.
@@ -124,6 +152,18 @@ Driven through the real UI on Daniel's account (Galaxy A05 `R7AXB03RFEE`):
 - Curated overrides keep ambiguous machine translations distinct — for example
   Clock In / Clock Out no longer collapse to the same label in French,
   Ukrainian or Spanish, and “Mark Remote” no longer means a TV remote.
+
+## Fixes in 1.0.8
+
+- The chat paperclip now sends real attachments instead of showing “coming
+  soon”: gallery photos render inline, documents render as file cards, and both
+  persist in `chat_messages` with metadata in the private `chat-attachments`
+  bucket.
+- Storage RLS restricts uploads and reads to members of the room in the path;
+  verified that an outsider is rejected.
+- Replaced `file_picker` with Flutter’s `file_selector`, because
+  `file_picker` 11 does not compile under this project’s Android Gradle
+  Plugin 9.
 
 ## Fixes in 1.0.7
 

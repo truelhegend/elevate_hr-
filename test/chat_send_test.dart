@@ -13,6 +13,9 @@ class _FakeChatService implements ChatService {
   final messages = <String, List<ChatMessage>>{};
   String? sentTo;
   String? sentContent;
+  String? sentAttachmentName;
+  MessageType? sentAttachmentType;
+  List<int>? sentAttachmentBytes;
   List<String>? createdMembers;
   String? createdName;
 
@@ -109,6 +112,37 @@ class _FakeChatService implements ChatService {
   }
 
   @override
+  Future<ChatMessage> sendAttachment({
+    required String roomId,
+    required String fileName,
+    required List<int> bytes,
+    required MessageType type,
+    String? mimeType,
+  }) async {
+    sentTo = roomId;
+    sentAttachmentName = fileName;
+    sentAttachmentBytes = List.of(bytes);
+    sentAttachmentType = type;
+
+    final message = ChatMessage(
+      id: 'm${(messages[roomId]?.length ?? 0) + 1}',
+      senderId: 'me',
+      senderName: 'Me',
+      content: fileName,
+      timestamp: DateTime.now(),
+      isMe: true,
+      type: type,
+      attachmentPath: '$roomId/fake-$fileName',
+      attachmentName: fileName,
+      attachmentSize: bytes.length,
+      attachmentMime: mimeType ?? '',
+      attachmentUrl: 'https://example.test/$fileName',
+    );
+    (messages[roomId] ??= []).add(message);
+    return message;
+  }
+
+  @override
   Future<void> markRead(String roomId) async {}
 
   @override
@@ -140,6 +174,28 @@ void main() {
     expect(person.subtitle, 'HR Manager · Human Resources');
   });
 
+  test('ChatMessage parses attachment metadata', () {
+    final message = ChatMessage.fromJson({
+      'id': 'm1',
+      'sender_id': 'u2',
+      'content': 'report.pdf',
+      'type': 'file',
+      'created_at': DateTime.now().toIso8601String(),
+      'attachment_path': 'r1/123-report.pdf',
+      'attachment_name': 'report.pdf',
+      'attachment_size': 2048,
+      'attachment_mime': 'application/pdf',
+      'profiles': {'first_name': 'Michael', 'last_name': 'Brown'},
+    }, currentUserId: 'me');
+
+    expect(message.type, MessageType.file);
+    expect(message.attachmentPath, 'r1/123-report.pdf');
+    expect(message.attachmentName, 'report.pdf');
+    expect(message.attachmentSize, 2048);
+    expect(message.attachmentMime, 'application/pdf');
+    expect(message.isMe, isFalse);
+  });
+
   Future<void> pumpChat(WidgetTester tester, _FakeChatService fake) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -154,6 +210,51 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the attachment button offers photos and documents', (
+    tester,
+  ) async {
+    final fake = _FakeChatService();
+    await pumpChat(tester, fake);
+
+    await tester.tap(find.text('Michael Brown'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.attach_file_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add attachment'), findsOneWidget);
+    expect(find.text('Photo'), findsOneWidget);
+    expect(find.text('Document'), findsOneWidget);
+  });
+
+  testWidgets('file attachments render the name and size', (tester) async {
+    final fake = _FakeChatService();
+    fake.messages['r1'] = [
+      ChatMessage(
+        id: 'm1',
+        senderId: 'u2',
+        senderName: 'Michael Brown',
+        content: 'report.pdf',
+        timestamp: DateTime.now(),
+        isMe: false,
+        type: MessageType.file,
+        attachmentPath: 'r1/report.pdf',
+        attachmentName: 'report.pdf',
+        attachmentSize: 2048,
+        attachmentMime: 'application/pdf',
+        attachmentUrl: 'https://example.test/report.pdf',
+      ),
+    ];
+
+    await pumpChat(tester, fake);
+    await tester.tap(find.text('Michael Brown'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('report.pdf'), findsOneWidget);
+    expect(find.text('2.0 KB'), findsOneWidget);
+    expect(find.byIcon(Icons.insert_drive_file_rounded), findsOneWidget);
+  });
 
   testWidgets('compose creates a direct chat with one person', (tester) async {
     final fake = _FakeChatService();
