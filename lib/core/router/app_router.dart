@@ -14,6 +14,7 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/leave/presentation/leave_request_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/team/presentation/team_availability_screen.dart';
+import '../../features/attendance/presentation/attendance_history_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/edit_profile_screen.dart';
 import '../../features/settings/presentation/help_support_screen.dart';
@@ -156,6 +157,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const TeamAvailabilityScreen(),
       ),
       GoRoute(
+        path: '/attendance-history',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AttendanceHistoryScreen(),
+      ),
+      GoRoute(
         path: '/settings/edit-profile',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const EditProfileScreen(),
@@ -203,8 +209,10 @@ class _RoleDashboard extends ConsumerWidget {
 
     return switch (user.role) {
       UserRole.ceo => CeoDashboard(),
-      UserRole.manager => ManagerDashboard(),
-      UserRole.employee || UserRole.admin => EmployeeDashboard(),
+      UserRole.seniorManager ||
+      UserRole.departmentManager ||
+      UserRole.admin => ManagerDashboard(),
+      UserRole.employee => EmployeeDashboard(),
     };
   }
 }

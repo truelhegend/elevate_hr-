@@ -26,8 +26,8 @@ if (!url || !anonKey) {
 const ACCOUNTS = [
   { email: 'michael@elevatehr.com', name: 'Michael Brown', role: 'CEO' },
   { email: 'sarah@elevatehr.com', name: 'Sarah Johnson', role: 'ADMIN' },
-  { email: 'james@elevatehr.com', name: 'James Wilson', role: 'MANAGER' },
-  { email: 'emily@elevatehr.com', name: 'Emily Davis', role: 'MANAGER' },
+  { email: 'james@elevatehr.com', name: 'James Wilson', role: 'SENIOR_MANAGER' },
+  { email: 'emily@elevatehr.com', name: 'Emily Davis', role: 'DEPARTMENT_MANAGER' },
   { email: 'jessica@elevatehr.com', name: 'Jessica Martinez', role: 'EMPLOYEE' },
   { email: 'david@elevatehr.com', name: 'David Anderson', role: 'EMPLOYEE' },
   { email: 'ashley@elevatehr.com', name: 'Ashley Thomas', role: 'EMPLOYEE' },
@@ -179,7 +179,7 @@ for (const account of ACCOUNTS) {
     const otherId = otherProfileId.data.id;
     const otherAtt = await session.client.from('attendance').select('id').eq('user_id', otherId);
     // Management can read the whole team attendance feed by design.
-    const management = ['ADMIN', 'MANAGER', 'CEO'].includes(account.role);
+    const management = ['ADMIN', 'DEPARTMENT_MANAGER', 'SENIOR_MANAGER', 'CEO'].includes(account.role);
     check(
       account.email,
       management ? 'team attendance visible to management' : 'other attendance hidden',
@@ -192,7 +192,7 @@ for (const account of ACCOUNTS) {
   }
 
   // Role-gated management RPCs
-  const isManagement = ['ADMIN', 'MANAGER', 'CEO'].includes(account.role);
+  const isManagement = ['ADMIN', 'DEPARTMENT_MANAGER', 'SENIOR_MANAGER', 'CEO'].includes(account.role);
   row.managementRpc = {};
   for (const rpc of MANAGEMENT_RPCS) {
     const res = await session.client.rpc(rpc);

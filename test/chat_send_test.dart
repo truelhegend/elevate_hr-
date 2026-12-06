@@ -211,7 +211,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the attachment button offers photos and documents', (
+  testWidgets('the attachment button offers photos, camera and documents', (
     tester,
   ) async {
     final fake = _FakeChatService();
@@ -225,6 +225,7 @@ void main() {
 
     expect(find.text('Add attachment'), findsOneWidget);
     expect(find.text('Photo'), findsOneWidget);
+    expect(find.text('Camera'), findsOneWidget);
     expect(find.text('Document'), findsOneWidget);
   });
 
@@ -303,10 +304,7 @@ void main() {
     expect(fake.createdMembers, containsAll(['u2', 'u3']));
     expect(fake.createdName, 'Project Alpha');
     // Groups greet the whole room, not just the first word of the name.
-    expect(
-      find.textContaining('Say hello to Project Alpha'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Say hello to Project Alpha'), findsOneWidget);
   });
 
   testWidgets('a sent chat message is stored and stays visible', (

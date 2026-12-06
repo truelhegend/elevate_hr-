@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +10,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/data/providers.dart';
 import '../../../shared/widgets/custom_card.dart';
 import '../../../shared/components/greeting_header.dart';
+import '../../attendance/presentation/attendance_history_screen.dart';
 
 class CeoDashboard extends ConsumerStatefulWidget {
   const CeoDashboard({super.key});
@@ -42,10 +43,22 @@ class _CeoDashboardState extends ConsumerState<CeoDashboard> {
       }
 
       final results = await Future.wait([
-        ref.read(analyticsRepositoryProvider).getDashboardStats().catchError((_) => <String, dynamic>{}),
-        ref.read(analyticsRepositoryProvider).getDepartmentRankings().catchError((_) => <Map<String, dynamic>>[]),
-        ref.read(analyticsRepositoryProvider).getInsights().catchError((_) => <String, dynamic>{}),
-        ref.read(notificationRepositoryProvider).getUnreadCount().catchError((_) => 0),
+        ref
+            .read(analyticsRepositoryProvider)
+            .getDashboardStats()
+            .catchError((_) => <String, dynamic>{}),
+        ref
+            .read(analyticsRepositoryProvider)
+            .getDepartmentRankings()
+            .catchError((_) => <Map<String, dynamic>>[]),
+        ref
+            .read(analyticsRepositoryProvider)
+            .getInsights()
+            .catchError((_) => <String, dynamic>{}),
+        ref
+            .read(notificationRepositoryProvider)
+            .getUnreadCount()
+            .catchError((_) => 0),
       ]);
 
       if (mounted) {
@@ -67,9 +80,7 @@ class _CeoDashboardState extends ConsumerState<CeoDashboard> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const SafeArea(
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const SafeArea(child: Center(child: CircularProgressIndicator()));
     }
 
     return SafeArea(
@@ -92,18 +103,28 @@ class _CeoDashboardState extends ConsumerState<CeoDashboard> {
 
               const SizedBox(height: 20),
 
-              _CompanyKPIs(dashboardStats: _dashboardStats)
-                  .animate().fadeIn(delay: 200.ms, duration: 600.ms),
+              _CompanyKPIs(
+                dashboardStats: _dashboardStats,
+              ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
 
               const SizedBox(height: 16),
 
-              _DepartmentRankings(departmentRankings: _departmentRankings)
-                  .animate().fadeIn(delay: 400.ms, duration: 600.ms),
+              const AttendanceHistoryShortcut().animate().fadeIn(
+                delay: 300.ms,
+                duration: 600.ms,
+              ),
 
               const SizedBox(height: 16),
 
-              _PredictiveInsights(insights: _insights)
-                  .animate().fadeIn(delay: 600.ms, duration: 600.ms),
+              _DepartmentRankings(
+                departmentRankings: _departmentRankings,
+              ).animate().fadeIn(delay: 400.ms, duration: 600.ms),
+
+              const SizedBox(height: 16),
+
+              _PredictiveInsights(
+                insights: _insights,
+              ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
             ],
           ),
         ),
@@ -120,9 +141,12 @@ class _CompanyKPIs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final totalEmployees = dashboardStats['totalEmployees'] ?? 0;
-    final todayAttendance = dashboardStats['todayAttendance'] as Map<String, dynamic>? ?? {};
+    final todayAttendance =
+        dashboardStats['todayAttendance'] as Map<String, dynamic>? ?? {};
     final presentCount = todayAttendance['present'] ?? 0;
-    final attendanceRate = totalEmployees > 0 ? (presentCount / totalEmployees * 100).toInt() : 0;
+    final attendanceRate = totalEmployees > 0
+        ? (presentCount / totalEmployees * 100).toInt()
+        : 0;
 
     return Row(
       children: [
@@ -231,7 +255,8 @@ class _DepartmentRankings extends StatelessWidget {
             ...departmentRankings.asMap().entries.map((entry) {
               final dept = entry.value;
               final rank = entry.key + 1;
-              final name = dept['name'] ?? dept['department'] ?? AppStrings.unknown;
+              final name =
+                  dept['name'] ?? dept['department'] ?? AppStrings.unknown;
               final avgScore = (dept['averageScore'] as num?)?.toDouble() ?? 0;
               final employeeCount = dept['employeeCount'] ?? 0;
 
@@ -244,7 +269,11 @@ class _DepartmentRankings extends StatelessWidget {
                       height: 28,
                       decoration: BoxDecoration(
                         color: rank <= 3
-                            ? [AppColors.primary, AppColors.accent, AppColors.warning][rank - 1].withValues(alpha: 0.1)
+                            ? [
+                                AppColors.primary,
+                                AppColors.accent,
+                                AppColors.warning,
+                              ][rank - 1].withValues(alpha: 0.1)
                             : AppColors.grey100,
                         shape: BoxShape.circle,
                       ),
@@ -255,7 +284,11 @@ class _DepartmentRankings extends StatelessWidget {
                             fontSize: AppSizes.s12,
                             fontWeight: FontWeight.bold,
                             color: rank <= 3
-                                ? [AppColors.primary, AppColors.accent, AppColors.warning][rank - 1]
+                                ? [
+                                    AppColors.primary,
+                                    AppColors.accent,
+                                    AppColors.warning,
+                                  ][rank - 1]
                                 : AppColors.grey500,
                           ),
                         ),
@@ -310,7 +343,8 @@ class _PredictiveInsights extends StatelessWidget {
   Widget build(BuildContext context) {
     final topDepartments = insights['topDepartments'] as List<dynamic>? ?? [];
     final pendingActions = insights['pendingActions'] ?? 0;
-    final absenteeismRate = (insights['absenteeismRate'] as num?)?.toDouble() ?? 0;
+    final absenteeismRate =
+        (insights['absenteeismRate'] as num?)?.toDouble() ?? 0;
 
     return CustomCard(
       padding: AppSizes.p20,
@@ -319,7 +353,11 @@ class _PredictiveInsights extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome_rounded, size: 20, color: AppColors.primary),
+              const Icon(
+                Icons.auto_awesome_rounded,
+                size: 20,
+                color: AppColors.primary,
+              ),
               const SizedBox(width: 8),
               Text(
                 AppStrings.predictiveInsights,
@@ -335,10 +373,14 @@ class _PredictiveInsights extends StatelessWidget {
             _InsightCard(
               icon: Icons.star_rounded,
               title: AppStrings.topPerformingDepartment,
-              description: tr('{department} leads with an average score of {score}%.', {
-                'department': '${topDepartments.first['name']}',
-                'score': '${((topDepartments.first['averageScore'] as num?)?.toDouble() ?? 0).toInt()}',
-              }),
+              description: tr(
+                '{department} leads with an average score of {score}%.',
+                {
+                  'department': '${topDepartments.first['name']}',
+                  'score':
+                      '${((topDepartments.first['averageScore'] as num?)?.toDouble() ?? 0).toInt()}',
+                },
+              ),
               color: AppColors.success,
             ),
           const SizedBox(height: 12),
@@ -346,9 +388,10 @@ class _PredictiveInsights extends StatelessWidget {
             _InsightCard(
               icon: Icons.warning_amber_rounded,
               title: AppStrings.pendingActions,
-              description: tr('There are {count} pending approvals requiring attention.', {
-                'count': '$pendingActions',
-              }),
+              description: tr(
+                'There are {count} pending approvals requiring attention.',
+                {'count': '$pendingActions'},
+              ),
               color: AppColors.warning,
             ),
           const SizedBox(height: 12),

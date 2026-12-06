@@ -1,4 +1,26 @@
-enum UserRole { employee, manager, ceo, admin }
+enum UserRole { employee, departmentManager, seniorManager, admin, ceo }
+
+extension UserRoleX on UserRole {
+  bool get isManagement => this != UserRole.employee;
+
+  bool get isSeniorManagement =>
+      this == UserRole.seniorManager || this == UserRole.ceo;
+
+  bool get isHr => this == UserRole.admin;
+
+  bool get canPostAnnouncements =>
+      this == UserRole.admin ||
+      this == UserRole.seniorManager ||
+      this == UserRole.ceo;
+
+  String get apiValue => switch (this) {
+    UserRole.employee => 'EMPLOYEE',
+    UserRole.departmentManager => 'DEPARTMENT_MANAGER',
+    UserRole.seniorManager => 'SENIOR_MANAGER',
+    UserRole.admin => 'ADMIN',
+    UserRole.ceo => 'CEO',
+  };
+}
 
 class User {
   final String id;
@@ -100,7 +122,10 @@ class User {
       department: department is String ? department : '',
       position: pick(['position']) ?? '',
       role: _parseRole(pick(['role'])),
-      performanceScore: (pick(['performance_score', 'performanceScore']) as num?)?.toDouble() ?? 0,
+      performanceScore:
+          (pick(['performance_score', 'performanceScore']) as num?)
+              ?.toDouble() ??
+          0,
       leaveBalance: balance,
       attendance: pick(['attendance']) is Map
           ? Map<String, dynamic>.from(pick(['attendance']) as Map)
@@ -115,8 +140,12 @@ class User {
     switch (str) {
       case 'CEO':
         return UserRole.ceo;
+      case 'SENIOR_MANAGER':
+        return UserRole.seniorManager;
+      case 'DEPARTMENT_MANAGER':
+      // Backwards compatibility for clients reading a pre-migration row.
       case 'MANAGER':
-        return UserRole.manager;
+        return UserRole.departmentManager;
       case 'ADMIN':
         return UserRole.admin;
       default:
@@ -134,7 +163,7 @@ class User {
       'avatar_url': avatarUrl,
       'department': department,
       'position': position,
-      'role': role.name.toUpperCase(),
+      'role': role.apiValue,
       'performance_score': performanceScore,
       'leave_balance': leaveBalance,
       'attendance': attendance,
@@ -143,58 +172,42 @@ class User {
   }
 
   static User get demoEmployee => const User(
-        id: '1',
-        firstName: 'Sarah',
-        lastName: 'Johnson',
-        email: 'sarah.johnson@elevatehr.com',
-        employeeId: 'EMP001',
-        department: 'Engineering',
-        position: 'Senior Developer',
-        role: UserRole.employee,
-        performanceScore: 87,
-        leaveBalance: {
-          'Annual': 12,
-          'Sick': 5,
-          'Emergency': 3,
-        },
-        attendance: {
-          'present': 22,
-          'absent': 1,
-          'late': 2,
-        },
-      );
+    id: '1',
+    firstName: 'Sarah',
+    lastName: 'Johnson',
+    email: 'sarah.johnson@elevatehr.com',
+    employeeId: 'EMP001',
+    department: 'Engineering',
+    position: 'Senior Developer',
+    role: UserRole.employee,
+    performanceScore: 87,
+    leaveBalance: {'Annual': 12, 'Sick': 5, 'Emergency': 3},
+    attendance: {'present': 22, 'absent': 1, 'late': 2},
+  );
 
   static User get demoManager => const User(
-        id: '2',
-        firstName: 'Michael',
-        lastName: 'Chen',
-        email: 'michael.chen@elevatehr.com',
-        employeeId: 'MGR001',
-        department: 'Engineering',
-        position: 'Engineering Manager',
-        role: UserRole.manager,
-        performanceScore: 92,
-        leaveBalance: {
-          'Annual': 15,
-          'Sick': 8,
-          'Emergency': 5,
-        },
-      );
+    id: '2',
+    firstName: 'Michael',
+    lastName: 'Chen',
+    email: 'michael.chen@elevatehr.com',
+    employeeId: 'MGR001',
+    department: 'Engineering',
+    position: 'Engineering Manager',
+    role: UserRole.departmentManager,
+    performanceScore: 92,
+    leaveBalance: {'Annual': 15, 'Sick': 8, 'Emergency': 5},
+  );
 
   static User get demoCEO => const User(
-        id: '3',
-        firstName: 'Emily',
-        lastName: 'Rodriguez',
-        email: 'emily.rodriguez@elevatehr.com',
-        employeeId: 'CEO001',
-        department: 'Executive',
-        position: 'Chief Executive Officer',
-        role: UserRole.ceo,
-        performanceScore: 95,
-        leaveBalance: {
-          'Annual': 20,
-          'Sick': 10,
-          'Emergency': 8,
-        },
-      );
+    id: '3',
+    firstName: 'Emily',
+    lastName: 'Rodriguez',
+    email: 'emily.rodriguez@elevatehr.com',
+    employeeId: 'CEO001',
+    department: 'Executive',
+    position: 'Chief Executive Officer',
+    role: UserRole.ceo,
+    performanceScore: 95,
+    leaveBalance: {'Annual': 20, 'Sick': 10, 'Emergency': 8},
+  );
 }

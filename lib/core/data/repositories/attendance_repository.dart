@@ -30,7 +30,10 @@ class AttendanceRepository {
     return AttendanceRecord.fromJson(Map<String, dynamic>.from(data));
   }
 
-  Future<List<AttendanceRecord>> getMyRecords({int page = 1, int limit = 20}) async {
+  Future<List<AttendanceRecord>> getMyRecords({
+    int page = 1,
+    int limit = 20,
+  }) async {
     final safePage = page < 1 ? 1 : page;
     final safeLimit = limit.clamp(1, 100);
     final start = (safePage - 1) * safeLimit;
@@ -42,9 +45,9 @@ class AttendanceRepository {
         .order('date', ascending: false)
         .range(start, start + safeLimit - 1);
 
-    return List<Map<String, dynamic>>.from(rows)
-        .map(AttendanceRecord.fromJson)
-        .toList(growable: false);
+    return List<Map<String, dynamic>>.from(
+      rows,
+    ).map(AttendanceRecord.fromJson).toList(growable: false);
   }
 
   Future<List<Map<String, dynamic>>> getTodayAttendance() async {
@@ -53,7 +56,10 @@ class AttendanceRepository {
     return List<Map<String, dynamic>>.from(data);
   }
 
-  Future<Map<String, dynamic>> getAttendanceStats({String? startDate, String? endDate}) async {
+  Future<Map<String, dynamic>> getAttendanceStats({
+    String? startDate,
+    String? endDate,
+  }) async {
     final params = <String, dynamic>{};
     if (startDate != null) params['p_start'] = startDate;
     if (endDate != null) params['p_end'] = endDate;
@@ -70,5 +76,35 @@ class AttendanceRepository {
     final data = await client.rpc('team_availability');
     if (data is! List) return [];
     return List<Map<String, dynamic>>.from(data);
+  }
+
+  /// Management-scoped attendance history.
+  ///
+  /// The RPC enforces the reporting hierarchy: a department manager only sees
+  /// their own department, while senior management and HR see everything.
+  Future<List<Map<String, dynamic>>> getHistory({
+    DateTime? start,
+    DateTime? end,
+    String? department,
+  }) async {
+    final data = await client.rpc(
+      'attendance_history',
+      params: {
+        'p_start': _dateOnly(start),
+        'p_end': _dateOnly(end),
+        'p_department': (department == null || department.isEmpty)
+            ? null
+            : department,
+      },
+    );
+    if (data is! List) return [];
+    return List<Map<String, dynamic>>.from(data);
+  }
+
+  static String? _dateOnly(DateTime? value) {
+    if (value == null) return null;
+    final month = value.month.toString().padLeft(2, '0');
+    final day = value.day.toString().padLeft(2, '0');
+    return '${value.year}-$month-$day';
   }
 }

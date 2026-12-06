@@ -21,9 +21,7 @@ class AppStrings {
   static String get onboarding2Desc => tr(
     'Track employee performance with AI-driven insights, analytics, and comprehensive scorecards.',
   );
-  static String get onboarding3Title => tr(
-    'Make smarter workforce decisions',
-  );
+  static String get onboarding3Title => tr('Make smarter workforce decisions');
   static String get onboarding3Desc => tr(
     'Leverage predictive analytics and data-driven recommendations for optimal workforce planning.',
   );
@@ -78,37 +76,37 @@ class AppStrings {
   static String get pendingActions => tr('Pending Actions');
   static String get absenteeismRate => tr('Absenteeism Rate');
   static String get score => tr('Score');
-  static String get excellentPerformance => tr(
-    'Excellent performance! Keep up the great work.',
-  );
-  static String get goodPerformance => tr(
-    'Good performance. Keep improving!',
-  );
+  static String get excellentPerformance =>
+      tr('Excellent performance! Keep up the great work.');
+  static String get goodPerformance => tr('Good performance. Keep improving!');
   static String get noLeaveBalances => tr('No leave balances found');
   static String get noRecentActivities => tr('No recent activities');
   static String get attendanceMarked => tr('Attendance marked');
   static String get clockIn => tr('Clock In');
   static String get clockOut => tr('Clock Out');
   static String get markRemote => tr('Mark Remote');
-  static String get attendanceActionHint => tr(
-    'Choose how you want to record your attendance for today.',
-  );
+  static String get attendanceActionHint =>
+      tr('Choose how you want to record your attendance for today.');
   static String get comingSoon => tr('This feature is coming soon.');
-  static String get roomForImprovement => tr(
-    "Room for improvement. Let's work on this.",
-  );
+  static String get roomForImprovement =>
+      tr("Room for improvement. Let's work on this.");
   static String get employeesCount => tr('{count} employees');
   static String get chiefExecutiveOfficer => tr('Chief Executive Officer');
-  static String get topDepartmentInsight => tr(
-    '{department} leads with an average score of {score}%.',
-  );
-  static String get pendingActionsInsight => tr(
-    'There are {count} pending approvals requiring attention.',
-  );
-  static String get absenteeismInsight => tr(
-    'Current 30-day absenteeism rate is {rate}%.',
-  );
+  static String get topDepartmentInsight =>
+      tr('{department} leads with an average score of {score}%.');
+  static String get pendingActionsInsight =>
+      tr('There are {count} pending approvals requiring attention.');
+  static String get absenteeismInsight =>
+      tr('Current 30-day absenteeism rate is {rate}%.');
   static String get avgScore => tr('Avg Score');
+  static String get attendanceHistory => tr('Attendance History');
+  static String get attendanceHistorySubtitle =>
+      tr('Daily records by department');
+  static String get selectDateRange => tr('Select date range');
+  static String get allDepartments => tr('All departments');
+  static String get noAttendanceRecords =>
+      tr('No attendance records for this period');
+  static String get loadingAttendance => tr('Loading attendance...');
   static String get teamSize => tr('Team Size');
   static String get onTrack => tr('On Track');
   static String get noPendingRequests => tr('No pending requests');
@@ -142,15 +140,14 @@ class AppStrings {
   static String get tapToUploadFile => tr('Tap to upload file');
   static String get tapToChangeFile => tr('Tap to change file');
   static String get jpgPngMax => tr('JPG or PNG (Max 5MB)');
-  static String get pleaseSelectDates => tr(
-    'Please select start and end dates',
-  );
+  static String get pleaseSelectDates =>
+      tr('Please select start and end dates');
   static String get pleaseSelectLeaveType => tr('Please select a leave type');
   static String get pleaseProvideReason => tr('Please provide a reason');
-  static String get leaveSubmitted => tr('Leave request submitted successfully!');
-  static String get leaveSubmitFailed => tr(
-    'Failed to submit leave request. Please try again.',
-  );
+  static String get leaveSubmitted =>
+      tr('Leave request submitted successfully!');
+  static String get leaveSubmitFailed =>
+      tr('Failed to submit leave request. Please try again.');
   static String get onlyJpgPng => tr('Only JPG, and PNG files are allowed');
 
   // Approval
@@ -211,6 +208,7 @@ class AppStrings {
   // Chat attachments
   static String get addAttachment => tr('Add attachment');
   static String get photo => tr('Photo');
+  static String get camera => tr('Camera');
   static String get document => tr('Document');
   static String get uploadingAttachment => tr('Uploading...');
   static String get attachmentTooLarge =>
@@ -232,6 +230,8 @@ class AppStrings {
   static String get creatingChat => tr('Creating chat...');
   static String get noColleaguesFound => tr('No colleagues found');
   static String get couldNotCreateChat => tr('Could not create conversation');
+  static String get announcementReadOnly =>
+      tr('Announcements are posted by company leadership.');
   static String selectedCount(int count) =>
       tr('{count} selected').replaceAll('{count}', '$count');
 
@@ -271,9 +271,8 @@ class AppStrings {
   static String get attendanceReminders => tr('Attendance reminders');
   static String get chatMessages => tr('Chat messages');
   static String get performanceUpdates => tr('Performance updates');
-  static String get notificationSettingsHint => tr(
-    'Choose which updates you want to receive on this device.',
-  );
+  static String get notificationSettingsHint =>
+      tr('Choose which updates you want to receive on this device.');
 
   // Privacy & security
   static String get changePassword => tr('Change Password');
@@ -283,13 +282,11 @@ class AppStrings {
   static String get updatePassword => tr('Update Password');
   static String get passwordUpdated => tr('Password updated successfully');
   static String get passwordMismatch => tr('Passwords do not match');
-  static String get passwordTooShort => tr(
-    'Password must be at least 8 characters',
-  );
+  static String get passwordTooShort =>
+      tr('Password must be at least 8 characters');
   static String get biometricLogin => tr('Biometric login');
-  static String get biometricLoginHint => tr(
-    'Use your fingerprint or face to unlock Elevate HR.',
-  );
+  static String get biometricLoginHint =>
+      tr('Use your fingerprint or face to unlock Elevate HR.');
   static String get privacyInfo => tr(
     'Your profile and work data are protected by row-level security. Only you, your manager and HR can access the records they are authorised to see.',
   );
@@ -347,10 +344,14 @@ class AppStrings {
   static String get search => tr('Search');
 
   // Settings navigation
-  static String get settingsOverview => tr('Manage your account and app preferences');
-  static String get editProfileSubtitle => tr('Update your personal information');
-  static String get notificationSettingsSubtitle => tr('Choose what you are notified about');
-  static String get privacySecuritySubtitle => tr('Password and biometric sign-in');
+  static String get settingsOverview =>
+      tr('Manage your account and app preferences');
+  static String get editProfileSubtitle =>
+      tr('Update your personal information');
+  static String get notificationSettingsSubtitle =>
+      tr('Choose what you are notified about');
+  static String get privacySecuritySubtitle =>
+      tr('Password and biometric sign-in');
   static String get languageSubtitle => tr('Select your preferred language');
   static String get helpSupportSubtitle => tr('Get help and contact support');
   static String get aboutSubtitle => tr('App version and legal information');
@@ -366,12 +367,15 @@ class AppStrings {
   static String get allNotifications => tr('All notifications');
   static String get systemAnnouncements => tr('System announcements');
   static String get enableNotifications => tr('Enable notifications');
-  static String get notificationsHint => tr('Select the updates you want to receive on this device.');
+  static String get notificationsHint =>
+      tr('Select the updates you want to receive on this device.');
   static String get notificationsSaved => tr('Notification preferences saved');
-  static String get notificationsUnavailable => tr('Notifications are disabled for this app in system settings.');
+  static String get notificationsUnavailable =>
+      tr('Notifications are disabled for this app in system settings.');
   static String get openSystemSettings => tr('Open system settings');
   static String get savePreferences => tr('Save preferences');
-  static String get deviceOnlyNote => tr('These preferences apply to this device only.');
+  static String get deviceOnlyNote =>
+      tr('These preferences apply to this device only.');
 
   // Profile editing
   static String get editProfileTitle => tr('Edit Profile');
@@ -383,7 +387,8 @@ class AppStrings {
   static String get lastNameHint => tr('Enter your last name');
   static String get phoneHint => tr('e.g. +1 555 010 2030');
   static String get positionHint => tr('Enter your job title');
-  static String get emailReadOnlyHint => tr('Contact HR to change your email address');
+  static String get emailReadOnlyHint =>
+      tr('Contact HR to change your email address');
   static String get profileSaved => tr('Profile updated successfully');
   static String get profileSaveFailed => tr('Could not update profile');
   static String get pleaseWait => tr('Please wait...');
@@ -393,28 +398,39 @@ class AppStrings {
   // Privacy and security
   static String get privacySecurityTitle => tr('Privacy & Security');
   static String get securitySection => tr('Security');
-  static String get changePasswordHint => tr('Use a strong password you do not use elsewhere.');
-  static String get currentPasswordRequired => tr('Enter your current password');
+  static String get changePasswordHint =>
+      tr('Use a strong password you do not use elsewhere.');
+  static String get currentPasswordRequired =>
+      tr('Enter your current password');
   static String get newPasswordRequired => tr('Enter a new password');
   static String get confirmPasswordRequired => tr('Confirm your new password');
   static String get passwordMinLength => tr('Use at least 8 characters');
   static String get passwordChanged => tr('Password updated successfully');
   static String get passwordChangeFailed => tr('Could not update password');
-  static String get currentPasswordWrong => tr('Your current password is incorrect');
+  static String get currentPasswordWrong =>
+      tr('Your current password is incorrect');
   static String get biometricsSection => tr('Biometric sign-in');
-  static String get biometricsUnavailable => tr('Biometric authentication is not available on this device.');
+  static String get biometricsUnavailable =>
+      tr('Biometric authentication is not available on this device.');
   static String get biometricsEnabled => tr('Biometric sign-in enabled');
   static String get biometricsDisabled => tr('Biometric sign-in disabled');
-  static String get biometricsHint => tr('Unlock the app with your fingerprint or face instead of typing your password.');
+  static String get biometricsHint => tr(
+    'Unlock the app with your fingerprint or face instead of typing your password.',
+  );
   static String get privacySection => tr('Data protection');
   static String get privacyPolicyTitle => tr('Privacy policy');
-  static String get privacyPolicyBody => tr('Elevate HR stores your profile, attendance, leave and performance data in a secure Supabase project. Row-level security limits every record to you, your manager and HR. We never sell your data or share it with third parties.');
+  static String get privacyPolicyBody => tr(
+    'Elevate HR stores your profile, attendance, leave and performance data in a secure Supabase project. Row-level security limits every record to you, your manager and HR. We never sell your data or share it with third parties.',
+  );
   static String get signOutEverywhere => tr('Sign out of this device');
-  static String get signOutEverywhereHint => tr('You will need to sign in again to use the app.');
+  static String get signOutEverywhereHint =>
+      tr('You will need to sign in again to use the app.');
 
   // Language
   static String get languageTitle => tr('Language');
-  static String get languageDescription => tr('Choose the language used across Elevate HR. The change applies immediately and is remembered on this device.');
+  static String get languageDescription => tr(
+    'Choose the language used across Elevate HR. The change applies immediately and is remembered on this device.',
+  );
   static String get searchLanguages => tr('Search languages');
   static String get languageChanged => tr('Language changed');
   static String get currentLanguage => tr('Current language');
@@ -424,7 +440,8 @@ class AppStrings {
   // Help & support
   static String get helpSupportTitle => tr('Help & Support');
   static String get helpHeroTitle => tr('How can we help?');
-  static String get helpHeroBody => tr('Browse quick answers or reach the Elevate HR team directly.');
+  static String get helpHeroBody =>
+      tr('Browse quick answers or reach the Elevate HR team directly.');
   static String get contactSection => tr('Contact us');
   static String get supportEmail => tr('Email support');
   static String get supportPhone => tr('Call support');
@@ -434,22 +451,32 @@ class AppStrings {
   static String get faqAttendanceQuestion => tr('How do I mark attendance?');
   static String get faqChatQuestion => tr('Who can I message?');
   static String get faqProfileQuestion => tr('How do I update my profile?');
-  static String get faqProfileAnswer => tr('Open Profile, then Edit Profile. You can change your name, phone number and job title. Contact HR to change your email address.');
+  static String get faqProfileAnswer => tr(
+    'Open Profile, then Edit Profile. You can change your name, phone number and job title. Contact HR to change your email address.',
+  );
   static String get faqLanguageQuestion => tr('Can I change the app language?');
-  static String get faqLanguageAnswer => tr('Yes. Open Profile, then Language and pick one of the supported languages. The app switches instantly and remembers your choice.');
-  static String get reportBugHint => tr('Tell us what went wrong and we will look into it.');
+  static String get faqLanguageAnswer => tr(
+    'Yes. Open Profile, then Language and pick one of the supported languages. The app switches instantly and remembers your choice.',
+  );
+  static String get reportBugHint =>
+      tr('Tell us what went wrong and we will look into it.');
   static String get emailClientError => tr('Could not open your email app');
   static String get phoneAppError => tr('Could not open your phone app');
 
   // About
   static String get aboutTitle => tr('About');
-  static String get aboutDescription => tr('Elevate HR is an AI-powered leave and workforce performance app for modern teams. It brings attendance, leave, performance and team communication into one place.');
+  static String get aboutDescription => tr(
+    'Elevate HR is an AI-powered leave and workforce performance app for modern teams. It brings attendance, leave, performance and team communication into one place.',
+  );
   static String get appVersion => tr('App version');
   static String get legalSection => tr('Legal');
   static String get termsOfService => tr('Terms of service');
-  static String get termsBody => tr('Elevate HR is provided for authorised workplace use. You are responsible for keeping your login credentials private and for using the app in line with your organisation’s policies.');
+  static String get termsBody => tr(
+    'Elevate HR is provided for authorised workplace use. You are responsible for keeping your login credentials private and for using the app in line with your organisation’s policies.',
+  );
   static String get openSourceSection => tr('Open source');
-  static String get openSourceHint => tr('View the licences of the packages that power this app.');
+  static String get openSourceHint =>
+      tr('View the licences of the packages that power this app.');
   static String get viewLicenses => tr('View open-source licences');
   static String get madeWith => tr('Built with Flutter and Supabase');
   static String get copyright => tr('© 2026 Elevate HR. All rights reserved.');
@@ -472,7 +499,8 @@ class AppStrings {
   static String get loginFailed => tr('Login failed');
   static String get biometricLoginFailed => tr('Biometric login failed');
   static String get googleLoginFailed => tr('Google login failed');
-  static String get enterEmailOrEmployeeId => tr('Enter your email or employee ID');
+  static String get enterEmailOrEmployeeId =>
+      tr('Enter your email or employee ID');
   static String get enterPassword => tr('Enter your password');
   static String get enterEmailFirst => tr('Enter your email address first');
   static String get passwordResetSent => tr('Password reset email sent');
@@ -480,8 +508,10 @@ class AppStrings {
   static String get emailIsRequired => tr('Email is required');
   static String get invalidEmail => tr('Please enter a valid email address');
   static String get passwordIsRequired => tr('Password is required');
-  static String get passwordNeedsUppercase => tr('Password must contain at least one uppercase letter');
-  static String get passwordNeedsNumber => tr('Password must contain at least one number');
+  static String get passwordNeedsUppercase =>
+      tr('Password must contain at least one uppercase letter');
+  static String get passwordNeedsNumber =>
+      tr('Password must contain at least one number');
   static String get phoneIsRequired => tr('Phone number is required');
   static String get invalidPhone => tr('Please enter a valid phone number');
   static String get thisFieldIsRequired => tr('This field is required');

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +11,7 @@ import '../../../core/data/providers.dart';
 import '../../../core/utils/helpers.dart';
 import '../../../shared/widgets/custom_card.dart';
 import '../../../shared/components/greeting_header.dart';
+import '../../attendance/presentation/attendance_history_screen.dart';
 
 class ManagerDashboard extends ConsumerStatefulWidget {
   const ManagerDashboard({super.key});
@@ -46,11 +47,26 @@ class _ManagerDashboardState extends ConsumerState<ManagerDashboard> {
       }
 
       final results = await Future.wait([
-        ref.read(performanceRepositoryProvider).getTeamPerformance().catchError((_) => <Map<String, dynamic>>[]),
-        ref.read(leaveRepositoryProvider).getPendingApprovals().catchError((_) => <LeaveRequest>[]),
-        ref.read(attendanceRepositoryProvider).getTeamAvailability().catchError((_) => <Map<String, dynamic>>[]),
-        ref.read(analyticsRepositoryProvider).getDashboardStats().catchError((_) => <String, dynamic>{}),
-        ref.read(notificationRepositoryProvider).getUnreadCount().catchError((_) => 0),
+        ref
+            .read(performanceRepositoryProvider)
+            .getTeamPerformance()
+            .catchError((_) => <Map<String, dynamic>>[]),
+        ref
+            .read(leaveRepositoryProvider)
+            .getPendingApprovals()
+            .catchError((_) => <LeaveRequest>[]),
+        ref
+            .read(attendanceRepositoryProvider)
+            .getTeamAvailability()
+            .catchError((_) => <Map<String, dynamic>>[]),
+        ref
+            .read(analyticsRepositoryProvider)
+            .getDashboardStats()
+            .catchError((_) => <String, dynamic>{}),
+        ref
+            .read(notificationRepositoryProvider)
+            .getUnreadCount()
+            .catchError((_) => 0),
       ]);
 
       if (mounted) {
@@ -73,14 +89,18 @@ class _ManagerDashboardState extends ConsumerState<ManagerDashboard> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const SafeArea(
-        child: Center(child: CircularProgressIndicator()),
-      );
+      return const SafeArea(child: Center(child: CircularProgressIndicator()));
     }
 
-    final presentCount = _teamAvailability.where((m) => m['status'] == 'PRESENT' || m['status'] == 'LATE').length;
-    final remoteCount = _teamAvailability.where((m) => m['status'] == 'REMOTE').length;
-    final onLeaveCount = _teamAvailability.where((m) => m['status'] == 'ON_LEAVE' || m['status'] == 'ABSENT').length;
+    final presentCount = _teamAvailability
+        .where((m) => m['status'] == 'PRESENT' || m['status'] == 'LATE')
+        .length;
+    final remoteCount = _teamAvailability
+        .where((m) => m['status'] == 'REMOTE')
+        .length;
+    final onLeaveCount = _teamAvailability
+        .where((m) => m['status'] == 'ON_LEAVE' || m['status'] == 'ABSENT')
+        .length;
 
     return SafeArea(
       child: RefreshIndicator(
@@ -102,8 +122,16 @@ class _ManagerDashboardState extends ConsumerState<ManagerDashboard> {
 
               const SizedBox(height: 20),
 
-              _TeamPerformanceSummary(teamPerformance: _teamPerformance)
-                  .animate().fadeIn(delay: 200.ms, duration: 600.ms),
+              _TeamPerformanceSummary(
+                teamPerformance: _teamPerformance,
+              ).animate().fadeIn(delay: 200.ms, duration: 600.ms),
+
+              const SizedBox(height: 16),
+
+              const AttendanceHistoryShortcut().animate().fadeIn(
+                delay: 300.ms,
+                duration: 600.ms,
+              ),
 
               const SizedBox(height: 16),
 
@@ -111,13 +139,16 @@ class _ManagerDashboardState extends ConsumerState<ManagerDashboard> {
                 pendingLeaves: _pendingLeaves,
                 onRefresh: () => _loadData(),
                 onApprove: (id, {String? comment}) async {
-                  await ref.read(leaveRepositoryProvider).approveLeave(id, comment: comment);
+                  await ref
+                      .read(leaveRepositoryProvider)
+                      .approveLeave(id, comment: comment);
                 },
                 onReject: (id, {String? comment}) async {
-                  await ref.read(leaveRepositoryProvider).rejectLeave(id, comment: comment);
+                  await ref
+                      .read(leaveRepositoryProvider)
+                      .rejectLeave(id, comment: comment);
                 },
-              )
-                  .animate().fadeIn(delay: 400.ms, duration: 600.ms),
+              ).animate().fadeIn(delay: 400.ms, duration: 600.ms),
 
               const SizedBox(height: 16),
 
@@ -125,13 +156,13 @@ class _ManagerDashboardState extends ConsumerState<ManagerDashboard> {
                 presentCount: presentCount,
                 remoteCount: remoteCount,
                 onLeaveCount: onLeaveCount,
-              )
-                  .animate().fadeIn(delay: 600.ms, duration: 600.ms),
+              ).animate().fadeIn(delay: 600.ms, duration: 600.ms),
 
               const SizedBox(height: 16),
 
-              _DepartmentSummary(dashboardStats: _dashboardStats)
-                  .animate().fadeIn(delay: 800.ms, duration: 600.ms),
+              _DepartmentSummary(
+                dashboardStats: _dashboardStats,
+              ).animate().fadeIn(delay: 800.ms, duration: 600.ms),
             ],
           ),
         ),
@@ -148,7 +179,10 @@ class _TeamPerformanceSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avgScore = teamPerformance.isNotEmpty
-        ? teamPerformance.map((e) => (e['currentScore'] as num?)?.toDouble() ?? 0).reduce((a, b) => a + b) / teamPerformance.length
+        ? teamPerformance
+                  .map((e) => (e['currentScore'] as num?)?.toDouble() ?? 0)
+                  .reduce((a, b) => a + b) /
+              teamPerformance.length
         : 0.0;
 
     return CustomCard(
@@ -185,14 +219,17 @@ class _TeamPerformanceSummary extends StatelessWidget {
               const SizedBox(width: 16),
               _TeamMetric(
                 label: AppStrings.onTrack,
-                value: '${teamPerformance.where((e) => ((e['currentScore'] as num?)?.toDouble() ?? 0) >= 70).length}',
+                value:
+                    '${teamPerformance.where((e) => ((e['currentScore'] as num?)?.toDouble() ?? 0) >= 70).length}',
                 color: AppColors.success,
               ),
             ],
           ),
           const SizedBox(height: 16),
           ...teamPerformance.take(3).map((member) {
-            final name = '${member['firstName'] ?? ''} ${member['lastName'] ?? ''}'.trim();
+            final name =
+                '${member['firstName'] ?? ''} ${member['lastName'] ?? ''}'
+                    .trim();
             final score = (member['currentScore'] as num?)?.toDouble() ?? 0;
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -200,9 +237,14 @@ class _TeamPerformanceSummary extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 16,
-                    backgroundColor: AppHelpers.getStatusColor('present').withValues(alpha: 0.1),
+                    backgroundColor: AppHelpers.getStatusColor(
+                      'present',
+                    ).withValues(alpha: 0.1),
                     child: Text(
-                      name.split(' ').map((n) => n.isNotEmpty ? n[0] : '').join(),
+                      name
+                          .split(' ')
+                          .map((n) => n.isNotEmpty ? n[0] : '')
+                          .join(),
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -321,7 +363,10 @@ class _PendingLeaveRequestsState extends State<_PendingLeaveRequests> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.warning.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppSizes.rFull),
@@ -357,7 +402,10 @@ class _PendingLeaveRequestsState extends State<_PendingLeaveRequests> {
                       radius: 20,
                       backgroundColor: AppColors.primarySurface,
                       child: Text(
-                        request.userName.split(' ').map((n) => n.isNotEmpty ? n[0] : '').join(),
+                        request.userName
+                            .split(' ')
+                            .map((n) => n.isNotEmpty ? n[0] : '')
+                            .join(),
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -390,30 +438,42 @@ class _PendingLeaveRequestsState extends State<_PendingLeaveRequests> {
                     Row(
                       children: [
                         _ActionButton(
-                          icon: isProcessing ? Icons.hourglass_top_rounded : Icons.check_rounded,
+                          icon: isProcessing
+                              ? Icons.hourglass_top_rounded
+                              : Icons.check_rounded,
                           color: AppColors.success,
                           onTap: isProcessing
                               ? null
                               : () async {
-                                  setState(() => _processingIds.add(request.id));
+                                  setState(
+                                    () => _processingIds.add(request.id),
+                                  );
                                   await widget.onApprove(request.id);
                                   if (mounted) {
-                                    setState(() => _processingIds.remove(request.id));
+                                    setState(
+                                      () => _processingIds.remove(request.id),
+                                    );
                                     widget.onRefresh();
                                   }
                                 },
                         ),
                         const SizedBox(width: 8),
                         _ActionButton(
-                          icon: isProcessing ? Icons.hourglass_top_rounded : Icons.close_rounded,
+                          icon: isProcessing
+                              ? Icons.hourglass_top_rounded
+                              : Icons.close_rounded,
                           color: AppColors.error,
                           onTap: isProcessing
                               ? null
                               : () async {
-                                  setState(() => _processingIds.add(request.id));
+                                  setState(
+                                    () => _processingIds.add(request.id),
+                                  );
                                   await widget.onReject(request.id);
                                   if (mounted) {
-                                    setState(() => _processingIds.remove(request.id));
+                                    setState(
+                                      () => _processingIds.remove(request.id),
+                                    );
                                     widget.onRefresh();
                                   }
                                 },
@@ -449,10 +509,16 @@ class _ActionButton extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: (onTap != null ? color : AppColors.grey400).withValues(alpha: 0.1),
+          color: (onTap != null ? color : AppColors.grey400).withValues(
+            alpha: 0.1,
+          ),
           borderRadius: BorderRadius.circular(AppSizes.r8),
         ),
-        child: Icon(icon, size: 18, color: onTap != null ? color : AppColors.grey400),
+        child: Icon(
+          icon,
+          size: 18,
+          color: onTap != null ? color : AppColors.grey400,
+        ),
       ),
     );
   }
@@ -502,11 +568,23 @@ class _TeamAvailabilityWidget extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _AvailabilityChip(label: AppStrings.present, count: presentCount, color: AppColors.present),
+              _AvailabilityChip(
+                label: AppStrings.present,
+                count: presentCount,
+                color: AppColors.present,
+              ),
               const SizedBox(width: 8),
-              _AvailabilityChip(label: AppStrings.workingRemote, count: remoteCount, color: AppColors.remote),
+              _AvailabilityChip(
+                label: AppStrings.workingRemote,
+                count: remoteCount,
+                color: AppColors.remote,
+              ),
               const SizedBox(width: 8),
-              _AvailabilityChip(label: AppStrings.onLeaveLabel, count: onLeaveCount, color: AppColors.onLeave),
+              _AvailabilityChip(
+                label: AppStrings.onLeaveLabel,
+                count: onLeaveCount,
+                color: AppColors.onLeave,
+              ),
             ],
           ),
         ],
@@ -588,7 +666,10 @@ class _DepartmentSummary extends StatelessWidget {
           const SizedBox(height: 12),
           _StatRow(label: AppStrings.departments, value: '$departmentCount'),
           const SizedBox(height: 12),
-          _StatRow(label: AppStrings.pendingApprovals, value: '$pendingApprovals'),
+          _StatRow(
+            label: AppStrings.pendingApprovals,
+            value: '$pendingApprovals',
+          ),
         ],
       ),
     );

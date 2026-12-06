@@ -15,6 +15,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_sizes.dart';
 import '../../../core/constants/app_strings.dart';
 import '../../../core/data/models/chat.dart';
+import '../../../core/data/models/user.dart';
 import '../../../core/data/repositories/chat_repository.dart';
 import '../../../core/data/providers.dart';
 
@@ -889,7 +890,11 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
         );
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${AppStrings.messageNotSent}: ${_errorMessage(error)}')),
+        SnackBar(
+          content: Text(
+            '${AppStrings.messageNotSent}: ${_errorMessage(error)}',
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -907,9 +912,11 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
     if (!mounted || kind == null) return;
 
     try {
-      if (kind == _AttachmentKind.photo) {
+      if (kind == _AttachmentKind.photo || kind == _AttachmentKind.camera) {
         final picked = await ImagePicker().pickImage(
-          source: ImageSource.gallery,
+          source: kind == _AttachmentKind.camera
+              ? ImageSource.camera
+              : ImageSource.gallery,
           maxWidth: 2048,
           imageQuality: 88,
         );
@@ -977,9 +984,9 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
   void _showAttachmentError(String message, Object? error) {
     if (!mounted) return;
     final detail = error == null ? '' : ': ${_errorMessage(error)}';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$message$detail')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('$message$detail')));
   }
 
   void _scrollToBottom() {
@@ -1008,6 +1015,19 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isAnnouncement = widget.chat.kind == 'announcement';
+    // Only announcement rooms need the signed-in role. Reading it lazily keeps
+    // ordinary conversations usable before the auth provider is available and
+    // avoids a hard dependency on Supabase during widget tests.
+    var canPost = true;
+    if (isAnnouncement) {
+      try {
+        final role = ref.read(authRepositoryProvider).currentUser?.role;
+        canPost = role?.canPostAnnouncements ?? false;
+      } catch (_) {
+        canPost = false;
+      }
+    }
     final composerFillColor =
         theme.inputDecorationTheme.fillColor ??
         theme.colorScheme.surfaceContainerHighest;
@@ -1028,15 +1048,15 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(AppStrings.comingSoon)),
-            ),
+            onPressed: () => ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(AppStrings.comingSoon))),
             icon: const Icon(Icons.videocam_outlined, size: 22),
           ),
           IconButton(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(AppStrings.comingSoon)),
-            ),
+            onPressed: () => ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(AppStrings.comingSoon))),
             icon: const Icon(Icons.phone_outlined, size: 22),
           ),
         ],
@@ -1047,91 +1067,117 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
           Expanded(child: _buildMessages(theme)),
 
           // Input
-          Container(
-            padding: const EdgeInsets.all(AppSizes.p16),
-            decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
-            child: SafeArea(
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: _uploading ? null : _pickAttachment,
-                    tooltip: AppStrings.addAttachment,
-                    icon: _uploading
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.attach_file_rounded, size: 22),
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: composerFillColor,
-                        borderRadius: BorderRadius.circular(AppSizes.rFull),
-                      ),
-                      child: TextField(
-                        controller: _messageController,
-                        cursorColor: theme.colorScheme.primary,
-                        decoration: InputDecoration(
-                          hintText: AppStrings.typeMessage,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                          ),
-                          hintStyle: composerHintStyle,
-                        ),
-                        style: GoogleFonts.inter(
-                          fontSize: AppSizes.s14,
-                          color: composerTextColor,
-                        ),
-                        onSubmitted: (_) => _sendMessage(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: _sending ? null : _sendMessage,
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: _sending
-                          ? const Padding(
-                              padding: EdgeInsets.all(12),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.send_rounded,
-                              size: 20,
-                              color: Colors.white,
-                            ),
-                    ),
+          if (canPost)
+            Container(
+              padding: const EdgeInsets.all(AppSizes.p16),
+              decoration: BoxDecoration(
+                color: theme.scaffoldBackgroundColor,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -2),
                   ),
                 ],
               ),
+              child: SafeArea(
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: _uploading ? null : _pickAttachment,
+                      tooltip: AppStrings.addAttachment,
+                      icon: _uploading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.attach_file_rounded, size: 22),
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: composerFillColor,
+                          borderRadius: BorderRadius.circular(AppSizes.rFull),
+                        ),
+                        child: TextField(
+                          controller: _messageController,
+                          cursorColor: theme.colorScheme.primary,
+                          decoration: InputDecoration(
+                            hintText: AppStrings.typeMessage,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
+                            hintStyle: composerHintStyle,
+                          ),
+                          style: GoogleFonts.inter(
+                            fontSize: AppSizes.s14,
+                            color: composerTextColor,
+                          ),
+                          onSubmitted: (_) => _sendMessage(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: _sending ? null : _sendMessage,
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: _sending
+                            ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.send_rounded,
+                                size: 20,
+                                color: Colors.white,
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(AppSizes.p16),
+              child: SafeArea(
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.campaign_outlined,
+                      size: 20,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        AppStrings.announcementReadOnly,
+                        style: GoogleFonts.inter(
+                          fontSize: AppSizes.s13,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -1147,9 +1193,9 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
     }
 
     if (_messages.isEmpty) {
-      final greeting = widget.chat.kind == 'group'
-          ? widget.chat.name
-          : widget.chat.name.split(' ').first;
+      final greeting = widget.chat.kind == 'direct'
+          ? widget.chat.name.split(' ').first
+          : widget.chat.name;
       return _ChatEmptyState(
         message:
             '${AppStrings.noMessagesYet}.\n${AppStrings.sayHelloTo} $greeting.',
@@ -1315,10 +1361,9 @@ class _FileAttachment extends StatelessWidget {
 
   const _FileAttachment({required this.message, required this.isMe});
 
-  String get _name =>
-      message.attachmentName.isNotEmpty
-          ? message.attachmentName
-          : message.content;
+  String get _name => message.attachmentName.isNotEmpty
+      ? message.attachmentName
+      : message.content;
 
   Future<void> _open(BuildContext context) async {
     final uri = Uri.tryParse(message.attachmentUrl);
@@ -1423,7 +1468,7 @@ class _FullScreenImage extends StatelessWidget {
   }
 }
 
-enum _AttachmentKind { photo, document }
+enum _AttachmentKind { photo, camera, document }
 
 class _AttachmentSourceSheet extends StatelessWidget {
   const _AttachmentSourceSheet();
@@ -1455,6 +1500,14 @@ class _AttachmentSourceSheet extends StatelessWidget {
               leading: const Icon(Icons.photo_library_outlined),
               title: Text(AppStrings.photo),
               onTap: () => Navigator.of(context).pop(_AttachmentKind.photo),
+            ),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(AppStrings.camera),
+              onTap: () => Navigator.of(context).pop(_AttachmentKind.camera),
             ),
             ListTile(
               shape: RoundedRectangleBorder(
