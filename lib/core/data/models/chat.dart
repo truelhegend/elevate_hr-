@@ -130,6 +130,7 @@ class ChatColleague {
 class ChatRoom {
   final String id;
   final String name;
+  final String kind;
   final String lastMessage;
   final DateTime? lastMessageTime;
   final int unreadCount;
@@ -140,6 +141,7 @@ class ChatRoom {
   const ChatRoom({
     required this.id,
     required this.name,
+    this.kind = 'direct',
     required this.lastMessage,
     this.lastMessageTime,
     this.unreadCount = 0,
@@ -155,6 +157,7 @@ class ChatRoom {
     return ChatRoom(
       id: json['id'] as String,
       name: json['name'] as String? ?? 'Conversation',
+      kind: json['kind'] as String? ?? 'direct',
       lastMessage: json['last_message'] as String? ?? '',
       lastMessageTime: lastMessageAt == null
           ? null

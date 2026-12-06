@@ -74,6 +74,7 @@ class _FakeChatService implements ChatService {
       ChatRoom(
         id: id,
         name: directName,
+        kind: memberIds.length == 1 ? 'direct' : 'group',
         lastMessage: '',
         lastMessageTime: DateTime.now(),
       ),
@@ -200,6 +201,11 @@ void main() {
 
     expect(fake.createdMembers, containsAll(['u2', 'u3']));
     expect(fake.createdName, 'Project Alpha');
+    // Groups greet the whole room, not just the first word of the name.
+    expect(
+      find.textContaining('Say hello to Project Alpha'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a sent chat message is stored and stays visible', (

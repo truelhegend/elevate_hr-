@@ -2,15 +2,15 @@
 
 Date: 2026-12-05
 Supabase project: `rrnawwnbhfnjlkgfinxr` (`https://rrnawwnbhfnjlkgfinxr.supabase.co`)
-Client build: `1.0.6+7` (versionCode 7), package `com.elevatehr.elevate_hr`
+Client build: `1.0.7+8` (versionCode 8), package `com.elevatehr.elevate_hr`
 
 ## Artefact
 
 | Item | Value |
 | --- | --- |
-| APK | `~/Downloads/ElevateHR-1.0.6.apk` |
+| APK | `~/Downloads/ElevateHR-1.0.7.apk` |
 | Size | 63.9 MB |
-| SHA-256 | `9c10a80369b0577b0a3650efcd881930daf132cd8f9c7c82fd3ac8457161a93d` |
+| SHA-256 | `7a02c4280050e5972f15613bdd4f5653dce36a1c6a024e0a1d66f042054df7d7` |
 | Signing | debug keystore (direct install, not Play Store) |
 | Embedded config | Supabase URL + publishable/anon key |
 | Service-role key | not present in the client bundle |
@@ -25,7 +25,7 @@ and chat surfaces.
 
 ## Chat
 
-### Composing new conversations (`1.0.6`)
+### Composing new conversations (`1.0.6`–`1.0.7`)
 
 `scripts/verify-chat-compose.mjs` signs in as Michael, Sarah, James and Jessica
 and exercises the new RPCs live.
@@ -48,6 +48,16 @@ and exercises the new RPCs live.
 Widget tests also cover the compose sheet itself: the “New chat” button opens
 the picker, one person opens a direct chat, and a multi-person selection asks
 for a group name before creating.
+
+On the Galaxy A05 (`R7AXB03RFEE`) with `1.0.7`, the real UI was driven through
+`adb`:
+
+- **New chat** listed all nine colleagues with job title and department.
+- Selecting **Amanda Lee + Ashley Garcia** created and opened a named group.
+- Selecting **David Martinez** created and opened a direct chat immediately.
+- A second group pass confirmed the empty state greets the full group name
+  (`Say hello to Phone Greeting Check.`), not just its first word.
+- The temporary groups and direct room were deleted afterwards.
 
 ### Delivery and persistence
 
@@ -100,7 +110,7 @@ Driven through the real UI on Daniel's account (Galaxy A05 `R7AXB03RFEE`):
   Arabic applied RTL layout and mirrored the navigation; French applied to a
   previously cached Dashboard tab; switching back to English restored LTR.
 - **Help & Support** opens email/call actions and expandable FAQ answers.
-- **About** shows `v1.0.6 (7)`, the privacy policy, terms, open-source licences,
+- **About** shows `v1.0.7 (8)`, the privacy policy, terms, open-source licences,
   and the website action.
 - Dashboard **Mark Attendance** opens a bottom sheet with Clock In, Clock Out
   and Mark Remote; **Reports** opens the performance screen.
@@ -114,6 +124,13 @@ Driven through the real UI on Daniel's account (Galaxy A05 `R7AXB03RFEE`):
 - Curated overrides keep ambiguous machine translations distinct — for example
   Clock In / Clock Out no longer collapse to the same label in French,
   Ukrainian or Spanish, and “Mark Remote” no longer means a TV remote.
+
+## Fixes in 1.0.7
+
+- Group empty states now greet the full group name instead of only the first
+  word. `ChatRoom` carries the server `kind` so direct chats still greet the
+  person's first name while groups use the complete name.
+- Re-verified on-device after the fix, then removed the test conversations.
 
 ## Fixes in 1.0.6
 

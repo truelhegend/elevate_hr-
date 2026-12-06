@@ -10,7 +10,7 @@ class AppStrings {
 
   static String get appName => tr('Elevate HR');
   static String get appTagline => tr('AI-Powered Workforce Management');
-  static String get version => 'v1.0.6';
+  static String get version => 'v1.0.7';
 
   // Onboarding
   static String get onboarding1Title => tr('Manage leave effortlessly');

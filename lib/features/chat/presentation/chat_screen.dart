@@ -1051,9 +1051,12 @@ class _ChatDetailScreenState extends ConsumerState<_ChatDetailScreen> {
     }
 
     if (_messages.isEmpty) {
+      final greeting = widget.chat.kind == 'group'
+          ? widget.chat.name
+          : widget.chat.name.split(' ').first;
       return _ChatEmptyState(
         message:
-            '${AppStrings.noMessagesYet}.\n${AppStrings.sayHelloTo} ${widget.chat.name.split(' ').first}.',
+            '${AppStrings.noMessagesYet}.\n${AppStrings.sayHelloTo} $greeting.',
       );
     }
 
