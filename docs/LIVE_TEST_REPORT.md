@@ -183,7 +183,9 @@ APK**:
 4. `supabase/migrations/20261207093000_reports.sql`
 
 Migration 1 adds the new enum labels, so it must be run as its own transaction
-before migration 2 uses `SENIOR_MANAGER`.
+before migration 2 uses `SENIOR_MANAGER`. After applying all four, run
+`node scripts/verify-hierarchy-reports.mjs` to check roles, reporting lines,
+chat permissions, attendance scope, report routing, and report requests.
 
 ## Fixes in 1.0.8
 
