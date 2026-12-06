@@ -17,8 +17,8 @@ PASSWORD = "password123"
 ACCOUNTS = [
     ("michael@elevatehr.com", "Michael Brown", "CEO"),
     ("sarah@elevatehr.com", "Sarah Johnson", "ADMIN"),
-    ("james@elevatehr.com", "James Anderson", "SENIOR_MANAGER"),
-    ("emily@elevatehr.com", "Emily Chen", "DEPARTMENT_MANAGER"),
+    ("james@elevatehr.com", "James Wilson", "SENIOR_MANAGER"),
+    ("emily@elevatehr.com", "Emily Davis", "DEPARTMENT_MANAGER"),
     ("jessica@elevatehr.com", "Jessica Williams", "EMPLOYEE"),
     ("david@elevatehr.com", "David Martinez", "EMPLOYEE"),
     ("ashley@elevatehr.com", "Ashley Garcia", "EMPLOYEE"),

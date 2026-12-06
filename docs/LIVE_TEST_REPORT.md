@@ -153,6 +153,38 @@ Driven through the real UI on Daniel's account (Galaxy A05 `R7AXB03RFEE`):
   Clock In / Clock Out no longer collapse to the same label in French,
   Ukrainian or Spanish, and “Mark Remote” no longer means a TV remote.
 
+## Fixes in 1.0.9
+
+- Added the two-tier management hierarchy: `SENIOR_MANAGER` and
+  `DEPARTMENT_MANAGER` replace the single `MANAGER` role, and
+  `profiles.manager_id` records the reporting line. Department managers see only
+  their own department; senior managers and HR see all departments.
+- Added the management reports module. Department managers send to their senior
+  manager; senior managers send to the CEO; HR sends to senior managers; the CEO
+  sends only to senior managers. Each report carries an in-app summary plus PDF
+  and CSV export.
+- Added report requests: a senior manager can request a report from HR, and a
+  department manager can request one through their senior manager. Requests can
+  be declined, cancelled, or fulfilled with a sent report.
+- Attendance history now supports a date range, a department filter, grouped
+  daily records, and live refresh when anyone clocks in or out.
+- Chat can capture a photo with the camera directly from the attachment sheet.
+- Reporting lines drive leave approvals, attendance visibility, performance
+  visibility, and chat permissions.
+
+### Database migrations required for 1.0.9
+
+Apply these in the Supabase SQL editor, in order, **before installing the 1.0.9
+APK**:
+
+1. `supabase/migrations/20261207090000_app_role_tiers.sql`
+2. `supabase/migrations/20261207090100_org_hierarchy.sql`
+3. `supabase/migrations/20261207091000_chat_permissions.sql`
+4. `supabase/migrations/20261207093000_reports.sql`
+
+Migration 1 adds the new enum labels, so it must be run as its own transaction
+before migration 2 uses `SENIOR_MANAGER`.
+
 ## Fixes in 1.0.8
 
 - The chat paperclip now sends real attachments instead of showing “coming

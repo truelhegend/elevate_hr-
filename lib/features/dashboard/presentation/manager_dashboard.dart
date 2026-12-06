@@ -12,6 +12,7 @@ import '../../../core/utils/helpers.dart';
 import '../../../shared/widgets/custom_card.dart';
 import '../../../shared/components/greeting_header.dart';
 import '../../attendance/presentation/attendance_history_screen.dart';
+import '../../reports/presentation/reports_screen.dart';
 
 class ManagerDashboard extends ConsumerStatefulWidget {
   const ManagerDashboard({super.key});
@@ -130,6 +131,13 @@ class _ManagerDashboardState extends ConsumerState<ManagerDashboard> {
 
               const AttendanceHistoryShortcut().animate().fadeIn(
                 delay: 300.ms,
+                duration: 600.ms,
+              ),
+
+              const SizedBox(height: 16),
+
+              const ReportsShortcut().animate().fadeIn(
+                delay: 350.ms,
                 duration: 600.ms,
               ),
 

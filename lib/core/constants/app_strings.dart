@@ -10,7 +10,7 @@ class AppStrings {
 
   static String get appName => tr('Elevate HR');
   static String get appTagline => tr('AI-Powered Workforce Management');
-  static String get version => 'v1.0.8';
+  static String get version => 'v1.0.9';
 
   // Onboarding
   static String get onboarding1Title => tr('Manage leave effortlessly');
@@ -520,4 +520,102 @@ class AppStrings {
   static String get mustBeAtLeast => tr('must be at least');
   static String get mustNotExceed => tr('must not exceed');
   static String get characters => tr('characters');
+
+  // Reports
+  static String get reportsInbox => tr('Inbox');
+  static String get reportsSubtitle => tr('Inbox, sent reports and requests');
+  static String get reportsSent => tr('Sent');
+  static String get reportRequests => tr('Requests');
+  static String get composeReport => tr('New Report');
+  static String get report => tr('Report');
+  static String get reportDetails => tr('Report details');
+  static String get reportType => tr('Report type');
+  static String get reportTitle => tr('Report title');
+  static String get reportTitleHint =>
+      tr('e.g. Marketing attendance, November');
+  static String get period => tr('Period');
+  static String get notes => tr('Notes');
+  static String get notesHint => tr('Add context for the recipient');
+  static String get from => tr('From');
+  static String get to => tr('To');
+  static String get sentBy => tr('Sent by');
+  static String get sent => tr('Sent');
+  static String get read => tr('Read');
+  static String get unread => tr('Unread');
+  static String get allTime => tr('All time');
+  static String get reportSummary => tr('Summary');
+  static String get reportData => tr('Data');
+  static String get noReportData => tr('No report data');
+  static String get noReports => tr('No reports yet');
+  static String get noReportsHint =>
+      tr('Reports sent to you will appear here.');
+  static String get noSentReports => tr('No reports sent');
+  static String get noSentReportsHint =>
+      tr('Reports you send will appear here.');
+  static String get noReportRequests => tr('No report requests');
+  static String get noReportRequestsHint =>
+      tr('Requests for reports will appear here.');
+  static String get exportPdf => tr('PDF');
+  static String get exportCsv => tr('CSV');
+  static String get shareReport => tr('Share report');
+  static String get exporting => tr('Preparing file...');
+  static String get exportFailed => tr('Could not export the report');
+  static String get reportSent => tr('Report sent');
+  static String get reportSendFailed => tr('Could not send the report');
+  static String get reportRequestSent => tr('Report requested');
+  static String get reportRequestFailed => tr('Could not send the request');
+  static String get requestFrom => tr('Request from');
+  static String get selectRecipient => tr('Select recipient');
+  static String get noRecipients => tr('No report recipients available');
+  static String get recipientsHint => tr('Reports follow the management chain');
+  static String get requestAReport => tr('Request a report');
+  static String get requestReportTitle => tr('What do you need?');
+  static String get requestReportHint =>
+      tr('e.g. Monthly HR headcount breakdown');
+  static String get sendRequest => tr('Send request');
+  static String get fulfil => tr('Fulfil');
+  static String get fulfilRequest => tr('Attach a sent report');
+  static String get decline => tr('Decline');
+  static String get cancelRequest => tr('Cancel request');
+  static String get fulfilled => tr('Fulfilled');
+  static String get declined => tr('Declined');
+  static String get cancelled => tr('Cancelled');
+  static String get markAsRead => tr('Mark as read');
+  static String get reportMarkedRead => tr('Marked as read');
+  static String get attachment => tr('Attachment');
+  static String get reportRequestUpdated => tr('Request updated');
+  static String get reportRequestFulfilled => tr('Request fulfilled');
+  static String get generatedOn => tr('Generated on');
+  static String get selectReportType => tr('Select report type');
+  static String get titleIsRequired => tr('Enter a title');
+  static String get recipientIsRequired => tr('Choose a recipient');
+  static String get attendanceReport => tr('Attendance Report');
+  static String get performanceReport => tr('Performance Report');
+  static String get leaveReport => tr('Leave Report');
+  static String get headcountReport => tr('Headcount Report');
+  static String get customReport => tr('Custom Report');
+  static String get totalRecords => tr('Total records');
+  static String get averageScore => tr('Average score');
+  static String get reportNoSummary => tr('This report has no summary data.');
+  static String get reportRoleCeo => tr('CEO');
+  static String get reportRoleSeniorManager => tr('Senior Manager');
+  static String get reportRoleDepartmentManager => tr('Department Manager');
+  static String get reportRoleHr => tr('HR');
+  static String get reportRoleEmployee => tr('Employee');
+  static String get reportPeriodHint =>
+      tr('Leave empty to include all available data');
+  static String get reportSummaryAuto =>
+      tr('The summary is generated from live data when you send.');
+  static String get employeeName => tr('Name');
+  static String get roleLabel => tr('Role');
+  static String get daysCount => tr('Days');
+  static String get date => tr('Date');
+  static String get sendReport => tr('Send report');
+  static String get reportReceived => tr('Received');
+  static String get fulfilNoReports =>
+      tr('Send the requested report first, then attach it here.');
+  static String get selectReportToAttach => tr('Select a report to attach');
+  static String get reportRowsLimited => tr('Showing the first 100 rows');
+  static String get reportOpenAttachment => tr('Open attachment');
+  static String get reportLoadingAttachment => tr('Preparing attachment...');
 }

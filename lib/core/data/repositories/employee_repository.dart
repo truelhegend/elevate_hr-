@@ -63,9 +63,9 @@ class EmployeeRepository {
         .order('last_name')
         .range(start, start + safeLimit - 1);
 
-    return List<Map<String, dynamic>>.from(rows)
-        .map(User.fromJson)
-        .toList(growable: false);
+    return List<Map<String, dynamic>>.from(
+      rows,
+    ).map(User.fromJson).toList(growable: false);
   }
 
   Future<User> updateProfile(
@@ -77,26 +77,35 @@ class EmployeeRepository {
     String? departmentId,
     String? avatarUrl,
   }) async {
-    final data = await client.rpc('update_profile', params: {
-      'p_user_id': id,
-      'p_first_name': firstName,
-      'p_last_name': lastName,
-      'p_phone': phone,
-      'p_position': position,
-      'p_avatar_url': avatarUrl,
-    });
+    final data = await client.rpc(
+      'update_profile',
+      params: {
+        'p_user_id': id,
+        'p_first_name': firstName,
+        'p_last_name': lastName,
+        'p_phone': phone,
+        'p_position': position,
+        'p_avatar_url': avatarUrl,
+      },
+    );
 
     if (data is! Map) throw Exception('Failed to update profile');
     return User.fromJson(Map<String, dynamic>.from(data));
   }
 
-  Future<void> changePassword(String currentPassword, String newPassword) async {
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
     final email = client.auth.currentUser?.email;
     if (email == null) throw Exception('Not authenticated');
 
     // Supabase does not ask for the old password when updating a user, so
     // re-authenticate first to keep the old Express behaviour.
-    await client.auth.signInWithPassword(email: email, password: currentPassword);
+    await client.auth.signInWithPassword(
+      email: email,
+      password: currentPassword,
+    );
     await client.auth.updateUser(UserAttributes(password: newPassword));
   }
 
@@ -109,8 +118,8 @@ class EmployeeRepository {
         .neq('id', _uid)
         .order('first_name');
 
-    return List<Map<String, dynamic>>.from(rows)
-        .map(User.fromJson)
-        .toList(growable: false);
+    return List<Map<String, dynamic>>.from(
+      rows,
+    ).map(User.fromJson).toList(growable: false);
   }
 }

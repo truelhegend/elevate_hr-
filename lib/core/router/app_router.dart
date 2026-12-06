@@ -15,6 +15,7 @@ import '../../features/leave/presentation/leave_request_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/team/presentation/team_availability_screen.dart';
 import '../../features/attendance/presentation/attendance_history_screen.dart';
+import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/edit_profile_screen.dart';
 import '../../features/settings/presentation/help_support_screen.dart';
@@ -160,6 +161,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/attendance-history',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const AttendanceHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/reports',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ReportsScreen(),
       ),
       GoRoute(
         path: '/settings/edit-profile',

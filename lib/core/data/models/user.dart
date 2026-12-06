@@ -36,6 +36,7 @@ class User {
   final Map<String, int> leaveBalance;
   final Map<String, dynamic>? attendance;
   final String? phone;
+  final String? managerId;
 
   const User({
     required this.id,
@@ -51,6 +52,7 @@ class User {
     this.leaveBalance = const {},
     this.attendance,
     this.phone,
+    this.managerId,
   });
 
   String get name => '$firstName $lastName'.trim();
@@ -75,6 +77,7 @@ class User {
     Map<String, int>? leaveBalance,
     Map<String, dynamic>? attendance,
     String? phone,
+    String? managerId,
   }) {
     return User(
       id: id ?? this.id,
@@ -90,6 +93,7 @@ class User {
       leaveBalance: leaveBalance ?? this.leaveBalance,
       attendance: attendance ?? this.attendance,
       phone: phone ?? this.phone,
+      managerId: managerId ?? this.managerId,
     );
   }
 
@@ -131,6 +135,7 @@ class User {
           ? Map<String, dynamic>.from(pick(['attendance']) as Map)
           : null,
       phone: pick(['phone']),
+      managerId: pick(['manager_id', 'managerId']),
     );
   }
 
@@ -168,6 +173,7 @@ class User {
       'leave_balance': leaveBalance,
       'attendance': attendance,
       'phone': phone,
+      'manager_id': managerId,
     };
   }
 

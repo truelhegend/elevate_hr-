@@ -9,6 +9,7 @@ import 'repositories/performance_repository.dart';
 import 'repositories/notification_repository.dart';
 import 'repositories/analytics_repository.dart';
 import 'repositories/chat_repository.dart';
+import 'repositories/report_repository.dart';
 import '../../services/biometric_service.dart';
 
 final supabaseClientProvider = Provider<SupabaseClient>((ref) {
@@ -56,6 +57,10 @@ final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
 
 final chatRepositoryProvider = Provider<ChatService>((ref) {
   return ChatRepository(client: ref.watch(supabaseClientProvider));
+});
+
+final reportRepositoryProvider = Provider<ReportRepository>((ref) {
+  return ReportRepository(client: ref.watch(supabaseClientProvider));
 });
 
 final authStateProvider = StateNotifierProvider<AuthStateNotifier, AuthState>((
